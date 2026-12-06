@@ -4,9 +4,9 @@ import { rarityScore, progress, destination } from "./index";
 it("keeps bounded, monotone scores for every authored set", () => {
   for (const q of QUESTIONS) {
     let last = -1;
-    for (const a of [...q.answers].sort(
-      (a, b) => (a.prominence ?? 0) - (b.prominence ?? 0),
-    )) {
+    for (const a of [...q.answers]
+      .filter((a) => a.prominence !== null)
+      .sort((a, b) => (a.prominence ?? 0) - (b.prominence ?? 0))) {
       const s = rarityScore(a, q.answers);
       expect(s).toBeGreaterThanOrEqual(last);
       expect(s).toBeGreaterThanOrEqual(0);

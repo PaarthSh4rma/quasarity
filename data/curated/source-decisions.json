@@ -1,0 +1,11 @@
+{
+  "version": "source-decisions-1",
+  "reviewDate": "2026-12-06",
+  "decisions": [
+    {"sourceId":"countries","record":"VAT","field":"unMember","expected":true,"replacement":false,"reason":"Holy See is a non-member observer, not a UN member; exclude the Vatican entry from the UN-member universe.","evidence":"https://research.un.org/en/unmembers/observers"},
+    {"sourceId":"countries","record":"LKA","field":"borders","decision":"exclude from border templates","reason":"Asymmetric IND edge is contradictory. Do not infer a land border from this row.","evidence":"Snapshot edge LKA->IND has no reciprocal IND->LKA edge."},
+    {"sourceId":"countries","record":"FRA,BRA,SUR","field":"borders","decision":"exclude as border-template targets","reason":"Country versus dependent-territory records do not express the complete sovereign-state border graph; no world-completeness claim.","evidence":"FRA record excludes overseas GUF borders, which appear separately under GUF."},
+    {"sourceId":"elements","record":"atomic numbers 57-71,89-103","field":"group","decision":"map layout groups 19/20 to null; retain named series separately","reason":"IUPAC groups are 1-18; group 3/f-block assignments require explicit convention and are excluded from numeric group questions.","evidence":"https://iupac.org/what-we-do/periodic-table-of-elements/"},
+    {"sourceId":"elements","record":"all","field":"phase,discoveryYear,block","decision":"do not compile physical-state, discovery-date or disputed block-assignment questions","reason":"Missing temperature/pressure, attribution disputes and group-3 conventions are not resolved by this snapshot.","evidence":"https://iupac.org/what-we-do/periodic-table-of-elements/"}
+  ]
+}

@@ -1,0 +1,11 @@
+# Upstream snapshots and notices are locked by the SHA-256 of their exact bytes.
+data/snapshots/** -text -whitespace
+data/licenses/** -text -whitespace
+data/bundles/content-1.json -text
+# The deterministic manifest hashes these authored inputs on disk.
+data/curated/*.json text eol=lf
+data/sources.lock.json text eol=lf
+tools/knowledge/*.py text eol=lf
+data/generated/*.json text eol=lf
+data/manifests/*.json text eol=lf
+docs/review/ignition-sample.md text eol=lf

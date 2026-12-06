@@ -1,26 +1,27 @@
-# Testing
+# Verification — V0.2 IGNITION
 
-Use Node 24 LTS and Python 3.11+. Registry peer requirements were checked for Next.js 16.5.0 and React 19; the lockfile pins the installed tree. React 19.3.1 and patched Zod 4.6.7 are installed.
+Baseline: the unchanged V0.1 export passed 21 TypeScript tests, five Python tests and 21 Chromium cases before implementation. All meaningful existing tests remain; alias cases now explicitly test declared ambiguity and null priors are tested separately from known-rank monotonicity. Full-expedition browser expectations use actual per-round totals because the expanded corpus contains honest neutral priors. The original seven-round 700-point legacy case remains an explicit regression.
 
 ```sh
 npm ci
+python3 -m venv .venv
+.venv/bin/pip install -r tools/requirements.txt
 npm run check
+.venv/bin/python -m pytest tools
+.venv/bin/black --check tools/knowledge
+npm run data:build
+git diff --exit-code data/generated data/manifests docs/review/ignition-sample.md
 npm run build
 npx playwright install chromium
 npm run test:e2e
-python3 -m venv .venv
-.venv/bin/pip install -r tools/requirements.txt
-.venv/bin/python -m pytest tools
-npm run data:build
-git diff --exit-code data/generated
 ```
 
-`check` runs ESLint, strict TypeScript, Vitest and Python structural/content validation. `build` statically exports the app and generates host headers with hashes for the actual inline Next.js scripts. The browser suite serves that exact output with those headers at 127.0.0.1:4177, failing on port conflicts instead of testing another app. No development server is reused.
+The TypeScript suite covers every canonical answer/explicit alias, declared ambiguity, a 32-case adversarial corpus, the known-invalid-entity guard, 500 arbitrary rarity-prior invariant trials, seeded constrained composition/exhaustion, content pinning, historical maximum/scoring/validation, unchanged ambiguity deadlines, reveal explanations, persistence migration and recent-order retention.
 
-Domain checks cover aliases, diacritics, short-answer restrictions, contextual rejection, substring traps, ambiguity, score bounds/monotonicity/fallbacks, deterministic generation over 200 seeds, PRNG bounds, seven-round completion, duplicate and stale events, the timeout/submit boundary, snapshot corruption and persistence migration. The Python suite rejects duplicate IDs/prompts, missing sources, alias collisions and invalid computed prime sets.
+Python tests cover source checksums/licenses, the original fixture byte hash, canonical ID stability, malformed/incomplete source records, unresolved relationships, atomic-number coverage, exact integer facts, predicate composition/missing attributes, deterministic builds, target counts, complete compiled answer coverage, unknown parameters/provenance, alias collisions, duplicates/rejections and stratified review coverage.
 
-Browser checks cover the whole expedition, correct/incorrect answers, passing, deadline expiration, reveal refresh, active-session restoration, limited loaded-offline play, report sharing, Codex search, history, unlimited replay, data export, confirmed reset, corrupt-storage recovery, concurrent tabs, focus and responsive overflow. Axe runs on launch control, gameplay, report, Codex and settings with WCAG 2/2.1/2.2 A/AA tags. Automated scans are not a full accessibility audit. Ambiguity is exercised by domain fixtures because the authored bank deliberately avoids colliding aliases.
+Browser verification covers the original full play/replay/recovery/export/reset/loaded-offline suite plus content-1 migration/resume/history/Codex, domain ambiguity clarification and licensed data downloads. Deterministic generated chemistry/mathematics examples exercise the real answer explanations and responsive screenshots. Axe scans cover the exercised launch, game, report, Codex and settings states, not every possible generated prompt or full WCAG compliance.
 
-Projects: Chromium desktop 1280×720, Pixel 7 emulation 412×839 and a 320×720 viewport. Full-page screenshots are written to docs/screenshots. Mobile emulation is not real device or Safari testing. Run the suite after visual changes and inspect the resulting images.
+Tests run against the production static export with actual generated CSP/security headers at 127.0.0.1:4177. No development server or unrelated process is reused. Viewports: desktop 1280×720; Pixel 7 emulation 412×839; small mobile 320×720. V0.2 screenshots have a `v02-` prefix so original evidence remains unchanged. Mobile emulation is not Safari or real-device testing.
 
-CI runs the same checks, Python tests, content-build drift detection, build and Chromium suite on Node 24/Python 3.11. Browser traces are retained on failure.
+CI runs dependency audit, lint/types/domain tests, Python tests/format, deterministic content/review drift checks, production export and Chromium cases on Node 24/Python 3.11. No new remote CI run is claimed for an unpublished local branch. Local results and actual timings are recorded in docs/delivery-v02.md and docs/measurements/.

@@ -1,0 +1,11 @@
+{
+  "registryInitializationMs": 25.399999998509884,
+  "navigation": [
+    {
+      "duration": 190.10000000149012
+    }
+  ],
+  "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Mobile Safari/537.36",
+  "readyFromNavigationMs": 284,
+  "conditions": "Production static export, localhost, no throttling, four parallel Playwright workers."
+}

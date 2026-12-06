@@ -1,0 +1,293 @@
+[
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "Austria",
+    "verdict": "valid",
+    "entityId": "country:AUT",
+    "case": "similar-distinct"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "Australia",
+    "verdict": "invalid",
+    "case": "known-invalid-context"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Asia"
+    },
+    "input": "IN",
+    "verdict": "valid",
+    "entityId": "country:IND",
+    "case": "short-country-code"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "Germaany",
+    "verdict": "valid",
+    "entityId": "country:DEU",
+    "case": "approved-misspelling"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "Luxemborg",
+    "verdict": "valid",
+    "entityId": "country:LUX",
+    "case": "approved-misspelling"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "Czech Republic",
+    "verdict": "valid",
+    "entityId": "country:CZE",
+    "case": "historical-name"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "land",
+    "verdict": "invalid",
+    "case": "substring"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Europe"
+    },
+    "input": "Kosovo",
+    "verdict": "invalid",
+    "case": "explicit-un-member-scope"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Africa"
+    },
+    "input": "Congo",
+    "verdict": "ambiguous",
+    "case": "shared-name"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Africa"
+    },
+    "input": "Congo-Kinshasa",
+    "verdict": "valid",
+    "entityId": "country:COD",
+    "case": "disambiguated"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Africa"
+    },
+    "input": "Republic of the Congo",
+    "verdict": "valid",
+    "entityId": "country:COG",
+    "case": "disambiguated"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 2
+    },
+    "input": "O",
+    "verdict": "valid",
+    "entityId": "element:8",
+    "case": "short-symbol"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 3
+    },
+    "input": "O",
+    "verdict": "invalid",
+    "case": "known-invalid-symbol"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 3
+    },
+    "input": "Aluminum",
+    "verdict": "valid",
+    "entityId": "element:13",
+    "case": "alternative-spelling"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 4
+    },
+    "input": "Bromide",
+    "verdict": "invalid",
+    "case": "invalid-one-edit-compound"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 3
+    },
+    "input": "Chloride",
+    "verdict": "invalid",
+    "case": "invalid-near-name"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 2
+    },
+    "input": "Carbon dioxide",
+    "verdict": "invalid",
+    "case": "invalid-compound"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 2
+    },
+    "input": "IN",
+    "verdict": "invalid",
+    "case": "ambiguous-domain-abbreviation"
+  },
+  {
+    "template": "chem.period",
+    "params": {
+      "period": 5
+    },
+    "input": "In",
+    "verdict": "valid",
+    "entityId": "element:49",
+    "case": "contextual-symbol"
+  },
+  {
+    "template": "math.perfect-powers",
+    "params": {
+      "exponent": 3
+    },
+    "input": "1,000",
+    "verdict": "valid",
+    "entityId": "integer:1000",
+    "case": "grouped-integer"
+  },
+  {
+    "template": "math.perfect-powers",
+    "params": {
+      "exponent": 3
+    },
+    "input": "+125.000",
+    "verdict": "valid",
+    "entityId": "integer:125",
+    "case": "integral-decimal"
+  },
+  {
+    "template": "math.perfect-powers",
+    "params": {
+      "exponent": 3
+    },
+    "input": "1,25",
+    "verdict": "invalid",
+    "case": "malformed-grouping"
+  },
+  {
+    "template": "math.perfect-powers",
+    "params": {
+      "exponent": 3
+    },
+    "input": "1e3",
+    "verdict": "invalid",
+    "case": "unsupported-number-notation"
+  },
+  {
+    "template": "math.perfect-powers",
+    "params": {
+      "exponent": 3
+    },
+    "input": "125.1",
+    "verdict": "invalid",
+    "case": "nonintegral-number"
+  },
+  {
+    "questionId": "rocky-worlds",
+    "input": "Mercurry",
+    "verdict": "valid",
+    "entityId": "planet:mercury",
+    "case": "approved-legacy-typo"
+  },
+  {
+    "questionId": "rocky-worlds",
+    "input": "Hydrogen",
+    "verdict": "invalid",
+    "case": "wrong-domain"
+  },
+  {
+    "questionId": "eec-founders",
+    "input": "FRG",
+    "verdict": "valid",
+    "entityId": "country:DEU",
+    "case": "historical-abbreviation"
+  },
+  {
+    "questionId": "eec-founders",
+    "input": "LUX",
+    "verdict": "invalid",
+    "case": "context-sensitive-alias"
+  },
+  {
+    "questionId": "bronte-novelists",
+    "input": "CHARLOTTE BRÖNTË",
+    "verdict": "valid",
+    "entityId": "author:charlotte-bronte",
+    "case": "unicode-diacritics"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Africa"
+    },
+    "input": "Côte d’Ivoire",
+    "verdict": "valid",
+    "entityId": "country:CIV",
+    "case": "diacritics-and-apostrophe"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Asia"
+    },
+    "input": "Turkiye",
+    "verdict": "valid",
+    "entityId": "country:TUR",
+    "case": "diacritic-transliteration"
+  },
+  {
+    "template": "geo.region",
+    "params": {
+      "region": "Asia"
+    },
+    "input": "Turkey",
+    "verdict": "valid",
+    "entityId": "country:TUR",
+    "case": "historical-common-name"
+  }
+]

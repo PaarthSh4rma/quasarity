@@ -19,7 +19,8 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run check
       - run: python -m pytest tools
-      - run: npm run data:build && git diff --exit-code data/generated
+      - run: black --check tools/knowledge
+      - run: npm run data:build && git diff --exit-code data/generated data/manifests docs/review/ignition-sample.md
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

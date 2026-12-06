@@ -1,0 +1,81 @@
+{
+  "seed": "ignition-simulation-1",
+  "expeditions": 1000,
+  "rounds": 7000,
+  "bundleQuestions": 380,
+  "uniqueQuestionsSeen": 380,
+  "repeatRounds": 6620,
+  "repeatRate": 0.9457142857142857,
+  "adjacentRepeatedRounds": 0,
+  "categoryCounts": {
+    "Geography": 1107,
+    "Mathematics": 1039,
+    "Literature": 481,
+    "Chemistry": 1019,
+    "Astronomy": 956,
+    "History": 478,
+    "Science": 477,
+    "Technology": 966,
+    "Nature": 477
+  },
+  "difficultyCounts": {
+    "intermediate": 1510,
+    "expert": 864,
+    "general": 4626
+  },
+  "templateCounts": {
+    "geo.shared-border": 372,
+    "math.prime-factors": 168,
+    "legacy.bronte-novelists": 481,
+    "chem.symbol-length": 7,
+    "legacy.rocky-worlds": 481,
+    "legacy.eec-founders": 478,
+    "legacy.si-units": 477,
+    "chem.symbol-initial": 286,
+    "legacy.safe-http": 481,
+    "legacy.rhino-species": 477,
+    "math.divisors": 384,
+    "legacy.giant-worlds": 475,
+    "geo.initial": 101,
+    "chem.group": 329,
+    "math.pentagonal": 44,
+    "legacy.json-types": 485,
+    "geo.regional-prefix": 176,
+    "math.pythagorean-leg": 136,
+    "chem.period": 95,
+    "geo.subregion": 122,
+    "math.triangular": 43,
+    "geo.region-capital": 165,
+    "math.perfect-powers": 76,
+    "chem.period-parity": 185,
+    "geo.capital-initial": 101,
+    "legacy.platonic-solids": 26,
+    "math.fibonacci": 28,
+    "geo.region": 23,
+    "math.primes": 83,
+    "chem.name-initial": 34,
+    "chem.period-symbol": 49,
+    "chem.series": 34,
+    "legacy.small-primes": 11,
+    "geo.landlocked": 16,
+    "math.hexagonal": 40,
+    "geo.name-length": 31
+  },
+  "maximumTemplateConcentration": 0.06928571428571428,
+  "distinctCategoriesPerExpedition": {
+    "5": 57,
+    "6": 51,
+    "7": 892
+  },
+  "expeditionsWithRelaxations": 989,
+  "relaxationCounts": {
+    "shrink-recent-window-to-seven": 989
+  },
+  "elapsedMs": 3463.6300420000002,
+  "environment": {
+    "node": "v26.8.2",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "interpretation": "Synthetic deterministic exposure/composition simulation, not observed player behaviour. Repetition after finite-bank exhaustion is expected and never limits play."
+}

@@ -1,17 +1,14 @@
-# Known limitations and release status
+# Known limitations — IGNITION V0.2
 
-This is the Milestone 0/1 foundation, not a V1 release audit.
+The knowledge engine is functional locally; the new corpus is automatically validated and awaits independent human factual/editorial acceptance. This is not a release-ready assertion.
 
-- Ten distinct questions across seven categories. The V1 target needs 290 more questions and at least one additional category. Replays are unlimited; the unique fact bank is finite. Only three categories have alternate questions in this slice.
-- Explicit authored answer sets, a reproducible content builder and structural validation are implemented. Bulk ingestion, general procedural question templates, broad temporal/near-duplicate quality checks and independent human editorial review remain Milestone 2 work.
-- All rarity uses a frozen editorial salience prior. No empirical player frequency is claimed. Cross-question comparability is approximate, especially for small sets. Validator confidence is a rule label, not a calibrated probability.
-- Timed Free Exploration and untimed practice are complete. Daily challenges and shared seeded challenge links are not exposed. Deterministic seeded selection exists at the engine boundary only.
-- Atlas, Codex and a 50-flight history are useful foundations. Achievements, ships, relational discoveries and category mastery are not implemented.
-- IndexedDB saves resolved rounds, not unsent draft answers. The v0 migration preserves old timing preferences only. Future content/schema versions require explicit new migration logic; incompatible saves are preserved behind a recovery screen.
-- Loaded gameplay works with the network disconnected. Offline startup, PWA installation, application update management, data import and cloud sync are not implemented. Exports are readable JSON, not yet an import/restore facility.
-- No audio, multiplayer, accounts, remote leaderboard or anti-cheat service. Local scores are editable and unverified.
-- Automated Chromium checks and axe scans cover the exercised states. Real Safari, WebKit, assistive-technology and manual keyboard-only playthrough audits remain open. No blanket WCAG compliance claim is made.
-- Lighthouse/mobile throttling and Core Web Vitals targets have not been measured. No 90+ score, LCP or CLS claim is made.
-- Deployment files are ready for compatible static hosts. Public GitHub source publication does not mean a hosted game has been deployed.
-
-No known failing behavior is intentionally hidden behind a functional-looking control. Report any further gameplay issue with the content and scoring snapshot shown in Settings.
+- 380 accepted questions, nine categories, 26 active generated template families (27 registered; one currently entirely rejected as duplicate coverage). New depth is concentrated in Geography (212), Mathematics (100 including originals) and Chemistry (60); six other categories retain only their original one or two questions.
+- Source completeness is always relative to an explicit snapshot/scope. Upstream geography contains documented errors and territorial-model limitations; contradictory border fields are quarantined, targets restricted, and the Vatican membership error explicitly corrected. Chemical layout groups 19/20 are not treated as IUPAC groups; uncertain phase/discovery/block facts are not used.
+- Many lexical questions depend on the source's common-English-name field. The hint discloses that convention. Alternate/historical names identify the entity but do not change the predicate. Human review must judge wording and difficulty fairness.
+- Rarity is still subjective editorial-1, not measured response frequency. 316/380 questions lack differentiated known priors and are neutral; the UI displays Unranked rather than calling the neutral 60 points Rare. Numeric reasoning currently has no defensible rare-answer model. Cross-question score comparability remains approximate.
+- The finite bank is not hundreds of hours of unique questions. The 1,000-expedition simulation exhausts all 380 and shows expected replay; no adjacent identical question repeats occurred. Sparse legacy categories force a frequent deterministic reduction from a 28-question to a seven-question recency window.
+- The human sample covers every active template family, not every question. Automated membership/alias tests are not independent real-world factual review or calibrated validator accuracy.
+- Native content parsing/indexing remains eager. Actual local size/loading/latency measurements are recorded; no throttled mobile, Lighthouse, LCP or CLS claim is made. Real Safari, assistive technology and a full WCAG audit remain open.
+- Content-1 history is supported; future versions need a retained registry and explicit migration. Unsupported snapshots are preserved behind recovery. Unsent draft answers are not persisted. Local scores remain unverified.
+- Daily/Wormhole contracts exist; their complete player modes do not. No PWA/offline startup, controlled updates, data import, cloud sync, audio, multiplayer or leaderboard is shipped. Loaded play works offline.
+- ODbL database and MIT element notices/downloads are included. Application source licensing is unchanged. Public source visibility from the earlier milestone does not imply this branch or a hosted game has been published.

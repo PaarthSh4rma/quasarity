@@ -1,6 +1,16 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import bundle from "../../data/generated/questions.json" with { type: "json" };
+import rawBundle from "../../data/generated/content-2.json" with { type: "json" };
+import legacyBundle from "../../data/bundles/content-1.json" with { type: "json" };
+import { writeFileSync } from "node:fs";
+const bundle = {
+  questions: rawBundle.questions.map((q) => ({
+    ...q,
+    answers: q.answerIds.map((id) =>
+      rawBundle.entities.find((e) => e.id === id)!,
+    ),
+  })),
+};
 
 async function home(page: Page) {
   await page.goto("/");
@@ -28,6 +38,15 @@ async function correct(page: Page) {
   await expect(
     page.getByText("ANSWER CONFIRMED", { exact: true }),
   ).toBeVisible();
+  return {
+    id: q!.answers.at(-1)!.id,
+    score: Number(
+      (await page.locator(".reveal-main strong").textContent())!.replace(
+        "+",
+        "",
+      ),
+    ),
+  };
 }
 async function audit(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -39,7 +58,30 @@ async function audit(page: Page) {
 test("launch control is responsive, accessible and keyboard navigable", async ({
   page,
 }, info) => {
+  const began = Date.now();
   await home(page);
+  const timings = await page.evaluate(() => ({
+    registryInitializationMs: performance
+      .getEntriesByName("outlier-content-registry")
+      .at(-1)?.duration,
+    navigation: performance
+      .getEntriesByType("navigation")
+      .map((e) => ({ duration: e.duration })),
+    userAgent: navigator.userAgent,
+  }));
+  writeFileSync(
+    `docs/measurements/browser-${info.project.name}.json`,
+    JSON.stringify(
+      {
+        ...timings,
+        readyFromNavigationMs: Date.now() - began,
+        conditions:
+          "Production static export, localhost, no throttling, four parallel Playwright workers.",
+      },
+      null,
+      2,
+    ) + "\n",
+  );
   await audit(page);
   expect(
     await page.evaluate(
@@ -52,7 +94,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await page.screenshot({
-    path: `docs/screenshots/${info.project.name}-launch.png`,
+    path: `docs/screenshots/v02-${info.project.name}-launch.png`,
     fullPage: true,
   });
 });
@@ -65,16 +107,20 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await start(page);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/${info.project.name}-gameplay.png`,
+    path: `docs/screenshots/v02-${info.project.name}-gameplay.png`,
     fullPage: true,
   });
+  let score = 0;
+  const discoveries = new Set<string>();
   for (let i = 0; i < 7; i++) {
     if (i === 0) await page.context().setOffline(true);
-    await correct(page);
+    const result = await correct(page);
+    score += result.score;
+    discoveries.add(result.id);
     if (i === 0) await page.context().setOffline(false);
     if (i === 0)
       await page.screenshot({
-        path: `docs/screenshots/${info.project.name}-reveal.png`,
+        path: `docs/screenshots/v02-${info.project.name}-reveal.png`,
         fullPage: true,
       });
     await page
@@ -87,21 +133,21 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await expect(
     page.getByText("EXPEDITION COMPLETE / FLIGHT REPORT"),
   ).toBeVisible();
-  await expect(page.locator(".report-score strong")).toHaveText("700");
+  await expect(page.locator(".report-score strong")).toHaveText(String(score));
   await expect(page.locator(".report-round")).toHaveCount(7);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/${info.project.name}-report.png`,
+    path: `docs/screenshots/v02-${info.project.name}-report.png`,
     fullPage: true,
   });
   await page.getByRole("button", { name: "Share flight report" }).click();
   await expect(
     page.getByRole("textbox", { name: "Spoiler-free flight report" }),
-  ).toContainText("700/700");
+  ).toContainText(`${score}/700`);
   await page
     .getByRole("button", { name: "Discovery Codex", exact: true })
     .click();
-  await expect(page.locator(".codex-entry")).toHaveCount(7);
+  await expect(page.locator(".codex-entry")).toHaveCount(discoveries.size);
   await page.getByRole("searchbox").fill("zzzz-no-match");
   await expect(
     page.getByText("No discoveries match these coordinates."),
@@ -243,4 +289,249 @@ test("concurrent tabs cannot silently overwrite saved flight progress", async ({
     second.getByRole("button", { name: "Resume expedition" }),
   ).toBeVisible();
   await second.close();
+});
+
+async function storeSnapshot(page: Page, snapshot: unknown) {
+  await page.evaluate(async (value) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = indexedDB.open("outlier-flight", 1);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("player", "readwrite");
+      tx.objectStore("player").put(value, "current");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }, snapshot);
+}
+
+function legacyState() {
+  const questionIds = legacyBundle.questions.slice(0, 7).map((q) => q.id);
+  const history = {
+    id: "archived-flight",
+    seed: "archived-flight",
+    contentVersion: "content-1",
+    scoringVersion: "editorial-1",
+    phase: "complete",
+    mode: "practice",
+    duration: null,
+    questionIds,
+    index: 6,
+    deadline: null,
+    startedAt: 0,
+    results: legacyBundle.questions.slice(0, 7).map((q) => ({
+      questionId: q.id,
+      verdict: "valid",
+      answer: q.answers.at(-1)!.name,
+      entityId: q.answers.at(-1)!.id,
+      score: 100,
+      method: "canonical",
+      reason: "Matched a verified answer.",
+      at: 1,
+    })),
+  };
+  return {
+    schemaVersion: 1,
+    revision: 0,
+    settings: { untimed: true, reducedMotion: false },
+    mission: {
+      ...history,
+      id: "legacy-interrupted",
+      seed: "legacy-interrupted",
+      phase: "active",
+      index: 0,
+      results: [],
+    },
+    history: [history],
+    discoveries: {
+      "rocky-worlds:0": {
+        questionId: "rocky-worlds",
+        at: 1,
+        missionId: "archived-flight",
+      },
+    },
+    exposed: questionIds,
+    bestScore: 700,
+  };
+}
+
+test("content-1 progress migrates, resumes and reports its historical scoring", async ({
+  page,
+}) => {
+  await home(page);
+  await storeSnapshot(page, legacyState());
+  await page.reload();
+  await page.getByRole("button", { name: "Resume expedition" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Name a terrestrial planet in our Solar System.",
+  );
+  await page.getByLabel("YOUR ANSWER", { exact: true }).fill("Mercurry");
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await expect(
+    page.getByText("ANSWER CONFIRMED", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".reveal-main strong")).toHaveText("+100");
+  await page.reload();
+  await page.getByRole("button", { name: "Resume expedition" }).click();
+  await expect(page.locator(".reveal-main h2")).toHaveText("Mercury");
+  await page.getByRole("button", { name: "Flight Log", exact: true }).click();
+  await page.locator(".history-row").click();
+  await expect(page.locator(".report-score strong")).toHaveText("700");
+  await expect(page.locator(".report-round")).toHaveCount(7);
+  await page
+    .getByRole("button", { name: "Discovery Codex", exact: true })
+    .click();
+  await expect(page.locator(".codex-entry")).toHaveCount(2);
+  await expect(
+    page.getByRole("heading", { name: "Earth", exact: true }),
+  ).toBeVisible();
+});
+
+test("an ambiguous answer can be clarified without extending its response window", async ({
+  page,
+}) => {
+  await home(page);
+  const africa = rawBundle.questions.find(
+    (q) => q.templateId === "geo.region" && q.parameters.region === "Africa",
+  )!;
+  const ids = [
+    africa.id,
+    ...rawBundle.questions
+      .filter((q) => q.id !== africa.id)
+      .slice(0, 6)
+      .map((q) => q.id),
+  ];
+  const deadline = Date.now() + 25000;
+  const mission = {
+    id: "ambiguity-flight",
+    seed: "ambiguity-flight",
+    contentVersion: "content-2",
+    contentChecksum: rawBundle.checksum,
+    compositionVersion: "composition-2",
+    rulesetVersion: "knowledge-2",
+    selectionRelaxations: [],
+    scoringVersion: "editorial-1",
+    phase: "active",
+    mode: "explore",
+    duration: 25,
+    questionIds: ids,
+    index: 0,
+    deadline,
+    results: [],
+    startedAt: Date.now(),
+  };
+  await storeSnapshot(page, {
+    schemaVersion: 2,
+    revision: 0,
+    settings: { untimed: false, reducedMotion: false },
+    mission,
+    history: [],
+    discoveries: {},
+    exposed: [],
+    bestScore: 0,
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Resume expedition" }).click();
+  await page.getByLabel("YOUR ANSWER", { exact: true }).fill("Congo");
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await expect(page.locator("#answer-notice")).toContainText(
+    "Please be more specific",
+  );
+  await expect(page.getByLabel("YOUR ANSWER", { exact: true })).toBeEnabled();
+  await page.getByLabel("YOUR ANSWER", { exact: true }).fill("Congo-Kinshasa");
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await expect(
+    page.getByText("ANSWER CONFIRMED", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".reveal-main h2")).toHaveText(
+    "Democratic Republic of the Congo",
+  );
+});
+
+test("data attribution offers the licensed derivative database and source notices", async ({
+  page,
+}) => {
+  await home(page);
+  await page.getByRole("link", { name: "DATA & SOURCES" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Data and attribution",
+  );
+  await expect(
+    page.getByText("Open Database License (ODbL 1.0)", { exact: true }),
+  ).toBeVisible();
+  const response = await page.request.get("/data/content-2.json");
+  expect(response.ok()).toBe(true);
+  expect((await response.json()).checksum).toBe(rawBundle.checksum);
+  expect((await page.request.get("/data/elements-LICENSE.txt")).ok()).toBe(
+    true,
+  );
+});
+
+test("generated chemistry and mathematics render real explanations", async ({
+  page,
+}, info) => {
+  await home(page);
+  for (const [category, template] of [
+    ["chemistry", "chem.period"],
+    ["mathematics", "math.divisors"],
+  ]) {
+    const q = rawBundle.questions.find((q) => q.templateId === template)!;
+    const questionIds = [
+      q.id,
+      ...rawBundle.questions
+        .filter((other) => other.id !== q.id)
+        .slice(0, 6)
+        .map((other) => other.id),
+    ];
+    const mission = {
+      id: "inspection-" + category,
+      seed: "inspection-" + category,
+      contentVersion: "content-2",
+      contentChecksum: rawBundle.checksum,
+      compositionVersion: "composition-2",
+      rulesetVersion: "knowledge-2",
+      selectionRelaxations: [],
+      scoringVersion: "editorial-1",
+      phase: "active",
+      mode: "practice",
+      duration: null,
+      questionIds,
+      index: 0,
+      deadline: null,
+      results: [],
+      startedAt: Date.now(),
+    };
+    await storeSnapshot(page, {
+      schemaVersion: 2,
+      revision: 0,
+      settings: { untimed: true, reducedMotion: false },
+      mission,
+      history: [],
+      discoveries: {},
+      exposed: [],
+      bestScore: 0,
+    });
+    await page.reload();
+    await page.getByRole("button", { name: "Resume expedition" }).click();
+    await expect(page.getByLabel("YOUR ANSWER", { exact: true })).toBeVisible();
+    await page.screenshot({
+      path: `docs/screenshots/v02-${info.project.name}-${category}.png`,
+      fullPage: true,
+    });
+    await correct(page);
+    if (category === "mathematics")
+      await expect(page.locator(".reveal")).toContainText("with no remainder");
+    await page.screenshot({
+      path: `docs/screenshots/v02-${info.project.name}-${category}-reveal.png`,
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
 });

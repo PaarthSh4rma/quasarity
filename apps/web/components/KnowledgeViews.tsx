@@ -2,20 +2,32 @@ import { useState, type Ref } from "react";
 import type { Player } from "../lib/storage";
 import { freshPlayer } from "../lib/storage";
 import { totalScore, type Mission } from "@outlier/game-engine";
-import { QUESTIONS } from "@outlier/question-engine";
+import { QUESTIONS, questionById } from "@outlier/question-engine";
 import {
   DESTINATIONS,
   destination,
   rarityScore,
   rarityTier,
+  hasRarityEstimate,
 } from "@outlier/scoring-engine";
 import { date, number } from "../lib/format";
 import { Mark } from "./Planet";
 type Base = { player: Player; heading: Ref<HTMLHeadingElement> };
 type Nav = { go: (screen: "home" | "mission") => void; hasFlight: boolean };
-const entities = QUESTIONS.flatMap((q) =>
-  q.answers.map((a) => ({ ...a, question: q })),
-);
+const discoverableCount = new Set(
+  QUESTIONS.flatMap((q) => q.answers.map((a) => a.id)),
+).size;
+function entriesFor(player: Player) {
+  return Object.entries(player.discoveries).map(([id, d]) => {
+    const question = questionById(d.questionId, d.contentVersion);
+    const answer = question.answers.find(
+      (a) => a.id === (d.originalEntityId ?? id),
+    );
+    if (!answer)
+      throw new Error("Saved discovery does not match its source question");
+    return { ...answer, id, question };
+  });
+}
 export function AtlasView({ player, heading }: Base) {
   return (
     <section className="interior">
@@ -58,7 +70,7 @@ export function AtlasView({ player, heading }: Base) {
 export function CodexView({ player, heading, go, hasFlight }: Base & Nav) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All categories");
-  const discovered = entities.filter((a) => player.discoveries[a.id]);
+  const discovered = entriesFor(player);
   return (
     <section className="interior">
       <p className="eyebrow">PERSONAL KNOWLEDGE ARCHIVE</p>
@@ -70,7 +82,7 @@ export function CodexView({ player, heading, go, hasFlight }: Base & Nav) {
         </h1>
         <div className="collection-count">
           <strong>{number(discovered.length)}</strong>
-          <span>OF {entities.length} ENTRIES</span>
+          <span>OF {discoverableCount} ENTRIES</span>
         </div>
       </div>
       <p className="section-description">
@@ -113,7 +125,9 @@ export function CodexView({ player, heading, go, hasFlight }: Base & Nav) {
               <h2>{a.name}</h2>
               <p>{a.description}</p>
               <span className="rarity-label">
-                {rarityTier(rarityScore(a, a.question.answers))}{" "}
+                {hasRarityEstimate(a, a.question.answers)
+                  ? rarityTier(rarityScore(a, a.question.answers))
+                  : "Unranked"}{" "}
                 <small>ESTIMATED</small>
               </span>
               <div className="entry-meta">
@@ -331,7 +345,7 @@ export function SettingsView({
           )}
         </div>
         <p className="fine-print">
-          Content snapshot: content-1 · Estimated rarity: editorial-1
+          Content snapshot: content-2 · Estimated rarity: editorial-1
           <br />
           Audio is off. Data import, installation and offline startup are not
           yet available.

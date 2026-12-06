@@ -1,0 +1,14 @@
+{
+  "version": "aliases-1",
+  "entries": [
+    {
+      "id": "country:TUR",
+      "aliases": [
+        "Turkey"
+      ],
+      "kind": "historical-common-name",
+      "source": "https://www.un.org/about-us/member-states/turkiye",
+      "reviewDate": "2026-12-06"
+    }
+  ]
+}

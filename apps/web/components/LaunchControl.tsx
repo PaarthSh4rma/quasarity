@@ -1,3 +1,4 @@
+import { BUNDLE } from "@outlier/question-engine";
 import type { Ref } from "react";
 import type { Player } from "../lib/storage";
 import Planet from "./Planet";
@@ -151,8 +152,10 @@ export default function LaunchControl({
       <div className="content-note">
         <span>THE FIRST EXPEDITION</span>
         <p>
-          10 source-referenced questions. 7 fields of knowledge. A small,
-          considered beginning.
+          {BUNDLE.manifest.questionCount} source-grounded questions.{" "}
+          {Object.keys(BUNDLE.manifest.categoryCounts).length} fields of
+          knowledge. New content is automatically checked and awaits editorial
+          acceptance.
         </p>
         <a
           href="https://github.com/PaarthSh4rma/outlier"

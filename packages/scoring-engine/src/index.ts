@@ -52,3 +52,11 @@ export function destination(score: number) {
 export function progress(score: number) {
   return Math.max(0, Math.min(1, score / 700));
 }
+// Neutral fallback has no justified rarity rank; do not display it as measured "Rare".
+export function hasRarityEstimate(answer: Entity, answers: Entity[]): boolean {
+  return (
+    answer.prominence !== null &&
+    new Set(answers.map((a) => a.prominence).filter((v) => v !== null)).size >=
+      2
+  );
+}

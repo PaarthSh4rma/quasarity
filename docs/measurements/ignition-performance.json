@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-06",
+  "environment": {
+    "node": "v26.8.2",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1",
+    "logicalCPUs": 8
+  },
+  "bundle": {
+    "rawBytes": 1542052,
+    "gzipBytes": 104621,
+    "brotliBytes": 69358,
+    "legacyRawBytes": 25033,
+    "legacyGzipBytes": 3308,
+    "questions": 380,
+    "canonicalEntities": 1349
+  },
+  "registryInitializationMs": 57.188792000000035,
+  "jsonParsing": {
+    "iterations": 100,
+    "p50Ms": 13.722667000000001,
+    "p95Ms": 168.91370800000004,
+    "maxMs": 335.11804200000006
+  },
+  "answerValidation": {
+    "iterations": 5000,
+    "p50Ms": 0.019833000000289758,
+    "p95Ms": 0.3206669999999576,
+    "maxMs": 154.67399999999998
+  },
+  "questionSampling": {
+    "iterations": 200,
+    "p50Ms": 7.492916999999579,
+    "p95Ms": 60.559290999999575,
+    "maxMs": 254.4900830000006
+  },
+  "persistence": {
+    "completedMissions": 50,
+    "discoveries": 90,
+    "jsonBytes": 114920
+  },
+  "validatorCorpus": {
+    "cases": 32,
+    "falseAcceptances": 0,
+    "falseRejections": 0,
+    "ambiguityMismatches": 0,
+    "failures": [],
+    "acceptedCanonicalAndAliasCases": 10348,
+    "expectedAmbiguityCases": 26,
+    "aliasFailures": 0,
+    "interpretation": "Constructed adversarial/alias corpus only; not a real-world accuracy estimate."
+  },
+  "limitations": "Local Node process, warm operations, no browser transfer/throttling. Registry timing excludes module transfer and JS parse. No Lighthouse or Core Web Vitals claim."
+}

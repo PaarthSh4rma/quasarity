@@ -1,25 +1,28 @@
 {
   "name": "outlier",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
   },
   "scripts": {
+    "predev": "python3 -m tools.knowledge.publish --dev",
     "dev": "next dev apps/web",
-    "build": "next build apps/web && node tools/security/headers.mjs",
+    "build": "npm run data:validate && next build apps/web && python3 -m tools.knowledge.publish && node tools/security/headers.mjs",
     "start": "npm run preview",
     "preview": "python3 tools/preview.py",
     "typecheck": "tsc --noEmit -p apps/web/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "data:validate": "python3 tools/validation/validate.py",
-    "data:build": "python3 tools/ingestion/build.py",
+    "data:validate": "python3 tools/validation/validate.py && python3 -m tools.knowledge.cli validate",
+    "data:build": "python3 tools/ingestion/build.py && python3 -m tools.knowledge.cli build",
     "check": "npm run lint && npm run typecheck && npm test && npm run data:validate",
     "test:e2e": "playwright test",
     "format": "prettier --write apps packages tests *.ts *.mjs",
-    "format:check": "prettier --check apps packages tests *.ts *.mjs"
+    "format:check": "prettier --check apps packages tests *.ts *.mjs",
+    "knowledge": "python3 -m tools.knowledge.cli",
+    "simulate": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx tools/knowledge/simulate.ts"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -36,6 +39,7 @@
     "eslint": "^9.39.0",
     "eslint-config-next": "16.5.0",
     "prettier": "3.10.2",
+    "tsx": "4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
   },

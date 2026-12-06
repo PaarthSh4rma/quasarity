@@ -1,0 +1,767 @@
+{
+  "version": "content-1",
+  "scoringVersion": "editorial-1",
+  "questions": [
+    {
+      "id": "rocky-worlds",
+      "category": "Astronomy",
+      "prompt": "Name a terrestrial planet in our Solar System.",
+      "hint": "A rocky world. Not a dwarf planet.",
+      "source": {
+        "url": "https://science.nasa.gov/exoplanets/terrestrial/",
+        "title": "NASA · Solar system",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "rocky-worlds:0",
+          "name": "Earth",
+          "aliases": [],
+          "prominence": 1,
+          "description": "Earth is one of the four terrestrial planets.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rocky-worlds:1",
+          "name": "Mars",
+          "aliases": [],
+          "prominence": 2,
+          "description": "Mars is a rocky planet in the inner Solar System.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rocky-worlds:2",
+          "name": "Venus",
+          "aliases": [],
+          "prominence": 3,
+          "description": "Venus belongs to the terrestrial planet group.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rocky-worlds:3",
+          "name": "Mercury",
+          "aliases": [],
+          "prominence": 4,
+          "description": "Mercury is the innermost terrestrial planet.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: home world and Mars are more immediately recalled than Venus and Mercury. Not measured popularity.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "giant-worlds",
+      "category": "Astronomy",
+      "prompt": "Name a giant planet in our Solar System.",
+      "hint": "Gas giants and ice giants both count.",
+      "source": {
+        "url": "https://science.nasa.gov/solar-system/planets/",
+        "title": "NASA · Solar system",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "giant-worlds:0",
+          "name": "Jupiter",
+          "aliases": [],
+          "prominence": 1,
+          "description": "Jupiter is one of the four giant planets.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "giant-worlds:1",
+          "name": "Saturn",
+          "aliases": [],
+          "prominence": 2,
+          "description": "Saturn is one of the four giant planets.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "giant-worlds:2",
+          "name": "Neptune",
+          "aliases": [],
+          "prominence": 3,
+          "description": "Neptune is one of the four giant planets.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "giant-worlds:3",
+          "name": "Uranus",
+          "aliases": [],
+          "prominence": 4,
+          "description": "Uranus is one of the four giant planets.",
+          "type": "astronomy",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: Jupiter and Saturn are more salient than the ice giants.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "si-units",
+      "category": "Science",
+      "prompt": "Name one of the seven SI base units.",
+      "hint": "Write the unit name, not its symbol.",
+      "source": {
+        "url": "https://www.bipm.org/en/measurement-units/",
+        "title": "BIPM · SI base units",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "si-units:0",
+          "name": "metre",
+          "aliases": [
+            "meter"
+          ],
+          "prominence": 1,
+          "description": "Metre is an SI base unit for length.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "si-units:1",
+          "name": "second",
+          "aliases": [],
+          "prominence": 2,
+          "description": "Second is an SI base unit for time.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "si-units:2",
+          "name": "kilogram",
+          "aliases": [],
+          "prominence": 3,
+          "description": "Kilogram is an SI base unit for mass.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "si-units:3",
+          "name": "ampere",
+          "aliases": [
+            "amp"
+          ],
+          "prominence": 4,
+          "description": "Ampere is an SI base unit for electric current.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "si-units:4",
+          "name": "kelvin",
+          "aliases": [],
+          "prominence": 5,
+          "description": "Kelvin is an SI base unit for thermodynamic temperature.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "si-units:5",
+          "name": "mole",
+          "aliases": [],
+          "prominence": 6,
+          "description": "Mole is an SI base unit for amount of substance.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "si-units:6",
+          "name": "candela",
+          "aliases": [],
+          "prominence": 7,
+          "description": "Candela is an SI base unit for luminous intensity.",
+          "type": "science",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: familiar everyday units are more salient than specialist laboratory units. This is not frequency data.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "platonic-solids",
+      "category": "Mathematics",
+      "prompt": "Name one of the five Platonic solids.",
+      "hint": "A convex solid with identical regular faces.",
+      "source": {
+        "url": "https://mathworld.wolfram.com/PlatonicSolid.html",
+        "title": "Mathematical definition / MathWorld",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "platonic-solids:0",
+          "name": "cube",
+          "aliases": [
+            "hexahedron",
+            "regular hexahedron"
+          ],
+          "prominence": 1,
+          "description": "Cube is a Platonic solid with 6 faces.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "platonic-solids:1",
+          "name": "tetrahedron",
+          "aliases": [
+            "regular tetrahedron"
+          ],
+          "prominence": 2,
+          "description": "Tetrahedron is a Platonic solid with 4 faces.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "platonic-solids:2",
+          "name": "octahedron",
+          "aliases": [
+            "regular octahedron"
+          ],
+          "prominence": 3,
+          "description": "Octahedron is a Platonic solid with 8 faces.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "platonic-solids:3",
+          "name": "dodecahedron",
+          "aliases": [
+            "regular dodecahedron"
+          ],
+          "prominence": 4,
+          "description": "Dodecahedron is a Platonic solid with 12 faces.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "platonic-solids:4",
+          "name": "icosahedron",
+          "aliases": [
+            "regular icosahedron"
+          ],
+          "prominence": 5,
+          "description": "Icosahedron is a Platonic solid with 20 faces.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: cube is everyday vocabulary; larger polyhedra have lower casual salience.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "small-primes",
+      "category": "Mathematics",
+      "prompt": "Name a prime number smaller than 20.",
+      "hint": "Digits or English words are accepted.",
+      "source": {
+        "url": "https://mathworld.wolfram.com/PrimeNumber.html",
+        "title": "Mathematical definition / MathWorld",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "small-primes:0",
+          "name": "2",
+          "aliases": [
+            "two"
+          ],
+          "prominence": 1,
+          "description": "2 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:1",
+          "name": "3",
+          "aliases": [
+            "three"
+          ],
+          "prominence": 2,
+          "description": "3 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:2",
+          "name": "5",
+          "aliases": [
+            "five"
+          ],
+          "prominence": 3,
+          "description": "5 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:3",
+          "name": "7",
+          "aliases": [
+            "seven"
+          ],
+          "prominence": 4,
+          "description": "7 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:4",
+          "name": "11",
+          "aliases": [
+            "eleven"
+          ],
+          "prominence": 5,
+          "description": "11 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:5",
+          "name": "13",
+          "aliases": [
+            "thirteen"
+          ],
+          "prominence": 6,
+          "description": "13 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:6",
+          "name": "17",
+          "aliases": [
+            "seventeen"
+          ],
+          "prominence": 7,
+          "description": "17 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "small-primes:7",
+          "name": "19",
+          "aliases": [
+            "nineteen"
+          ],
+          "prominence": 8,
+          "description": "19 has exactly two positive divisors: 1 and itself.",
+          "type": "mathematics",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: smaller primes are more readily recalled. Mathematical predicate enumerated locally.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "safe-http",
+      "category": "Technology",
+      "prompt": "Name an HTTP method defined as safe in RFC 9110.",
+      "hint": "Safe describes the intended read-only semantics.",
+      "source": {
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+        "title": "IETF · Internet standards",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "safe-http:0",
+          "name": "GET",
+          "aliases": [],
+          "prominence": 1,
+          "description": "GET is defined as a safe method by RFC 9110.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "safe-http:1",
+          "name": "HEAD",
+          "aliases": [],
+          "prominence": 2,
+          "description": "HEAD is defined as a safe method by RFC 9110.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "safe-http:2",
+          "name": "OPTIONS",
+          "aliases": [],
+          "prominence": 3,
+          "description": "OPTIONS is defined as a safe method by RFC 9110.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "safe-http:3",
+          "name": "TRACE",
+          "aliases": [],
+          "prominence": 4,
+          "description": "TRACE is defined as a safe method by RFC 9110.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: GET is ubiquitous, HEAD and OPTIONS less so, TRACE least salient to casual developers.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "json-types",
+      "category": "Technology",
+      "prompt": "Name one of the six JSON value types.",
+      "hint": "Use a type name, rather than an example value.",
+      "source": {
+        "url": "https://www.rfc-editor.org/rfc/rfc8259",
+        "title": "IETF · Internet standards",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "json-types:0",
+          "name": "string",
+          "aliases": [],
+          "prominence": 1,
+          "description": "String is a JSON value type.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "json-types:1",
+          "name": "number",
+          "aliases": [],
+          "prominence": 2,
+          "description": "Number is a JSON value type.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "json-types:2",
+          "name": "object",
+          "aliases": [],
+          "prominence": 3,
+          "description": "Object is a JSON value type.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "json-types:3",
+          "name": "array",
+          "aliases": [],
+          "prominence": 4,
+          "description": "Array is a JSON value type.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "json-types:4",
+          "name": "boolean",
+          "aliases": [
+            "bool"
+          ],
+          "prominence": 5,
+          "description": "Boolean is a JSON value type.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "json-types:5",
+          "name": "null",
+          "aliases": [],
+          "prominence": 6,
+          "description": "Null is a JSON value type.",
+          "type": "technology",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: strings and numbers are familiar; boolean and null are less immediately recalled as type names.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "rhino-species",
+      "category": "Nature",
+      "prompt": "Name one of the five living rhinoceros species.",
+      "hint": "Common or scientific species names count.",
+      "source": {
+        "url": "https://www.worldwildlife.org/species/rhino/",
+        "title": "WWF · Rhinoceros species",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "rhino-species:0",
+          "name": "White rhinoceros",
+          "aliases": [
+            "white rhino",
+            "white",
+            "Ceratotherium simum"
+          ],
+          "prominence": 1,
+          "description": "White rhinoceroses are an African rhinoceros species.",
+          "type": "nature",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rhino-species:1",
+          "name": "Black rhinoceros",
+          "aliases": [
+            "black rhino",
+            "black",
+            "Diceros bicornis"
+          ],
+          "prominence": 2,
+          "description": "Black rhinoceroses are an African rhinoceros species.",
+          "type": "nature",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rhino-species:2",
+          "name": "Greater one-horned rhinoceros",
+          "aliases": [
+            "Indian rhinoceros",
+            "Indian rhino",
+            "Indian",
+            "greater one horned rhino",
+            "greater one horned rhinoceros",
+            "Rhinoceros unicornis"
+          ],
+          "prominence": 3,
+          "description": "The greater one-horned rhinoceros is also called the Indian rhinoceros.",
+          "type": "nature",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rhino-species:3",
+          "name": "Sumatran rhinoceros",
+          "aliases": [
+            "Sumatran rhino",
+            "Sumatran",
+            "Dicerorhinus sumatrensis"
+          ],
+          "prominence": 4,
+          "description": "The Sumatran rhinoceros is an Asian rhinoceros species.",
+          "type": "nature",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "rhino-species:4",
+          "name": "Javan rhinoceros",
+          "aliases": [
+            "Javan rhino",
+            "Javan",
+            "Rhinoceros sondaicus"
+          ],
+          "prominence": 5,
+          "description": "The Javan rhinoceros is an Asian rhinoceros species.",
+          "type": "nature",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: African black and white rhinos are more widely recalled than the Asian species. No conservation status is used as a proxy for rarity.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "bronte-novelists",
+      "category": "Literature",
+      "prompt": "Name a Brontë sister who published a novel.",
+      "hint": "First names, full names and pen names count.",
+      "source": {
+        "url": "https://www.bronte.org.uk/the-lives-of-the-brontes",
+        "title": "Brontë Parsonage Museum",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "bronte-novelists:0",
+          "name": "Charlotte Brontë",
+          "aliases": [
+            "Charlotte",
+            "Currer Bell"
+          ],
+          "prominence": 1,
+          "description": "Charlotte Brontë wrote Jane Eyre.",
+          "type": "literature",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "bronte-novelists:1",
+          "name": "Emily Brontë",
+          "aliases": [
+            "Emily",
+            "Ellis Bell"
+          ],
+          "prominence": 2,
+          "description": "Emily Brontë wrote Wuthering Heights.",
+          "type": "literature",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "bronte-novelists:2",
+          "name": "Anne Brontë",
+          "aliases": [
+            "Anne",
+            "Acton Bell"
+          ],
+          "prominence": 3,
+          "description": "Anne Brontë wrote The Tenant of Wildfell Hall.",
+          "type": "literature",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: Charlotte and Emily are more salient through school reading lists; Anne less so. No empirical popularity claim.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    },
+    {
+      "id": "eec-founders",
+      "category": "History",
+      "prompt": "Name a founding country of the European Economic Community in 1957.",
+      "hint": "Modern or then-current country names count.",
+      "source": {
+        "url": "https://european-union.europa.eu/principles-countries-history/eu-enlargement_en",
+        "title": "European Union · Founding members",
+        "verified": "2026-12-06",
+        "license": "Factual references only; independently authored prompts and descriptions. No source prose or assets reproduced."
+      },
+      "answers": [
+        {
+          "id": "eec-founders:0",
+          "name": "France",
+          "aliases": [],
+          "prominence": 1,
+          "description": "France was a founding member of the EEC (Germany was then West Germany).",
+          "type": "history",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "eec-founders:1",
+          "name": "Germany",
+          "aliases": [
+            "West Germany",
+            "Federal Republic of Germany",
+            "FRG"
+          ],
+          "prominence": 2,
+          "description": "Germany was a founding member of the EEC (Germany was then West Germany).",
+          "type": "history",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "eec-founders:2",
+          "name": "Italy",
+          "aliases": [],
+          "prominence": 3,
+          "description": "Italy was a founding member of the EEC (Germany was then West Germany).",
+          "type": "history",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "eec-founders:3",
+          "name": "Belgium",
+          "aliases": [],
+          "prominence": 4,
+          "description": "Belgium was a founding member of the EEC (Germany was then West Germany).",
+          "type": "history",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "eec-founders:4",
+          "name": "Netherlands",
+          "aliases": [
+            "the Netherlands"
+          ],
+          "prominence": 5,
+          "description": "Netherlands was a founding member of the EEC (Germany was then West Germany).",
+          "type": "history",
+          "attributes": {},
+          "relationships": []
+        },
+        {
+          "id": "eec-founders:5",
+          "name": "Luxembourg",
+          "aliases": [],
+          "prominence": 6,
+          "description": "Luxembourg was a founding member of the EEC (Germany was then West Germany).",
+          "type": "history",
+          "attributes": {},
+          "relationships": []
+        }
+      ],
+      "priorRationale": "Editorial hypothesis: larger founding countries are more immediately recalled than the Benelux members. This is not player behavior data.",
+      "validity": "Explicit complete set for the stated predicate.",
+      "difficulty": "standard"
+    }
+  ]
+}

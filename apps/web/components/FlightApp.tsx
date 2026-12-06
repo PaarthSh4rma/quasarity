@@ -9,7 +9,7 @@ import {
   type Event,
   type Mission,
 } from "@outlier/game-engine";
-import { QUESTIONS, questionById } from "@outlier/question-engine";
+import { knownEntityIds, questionById } from "@outlier/question-engine";
 import { validateAnswer } from "@outlier/answer-validator";
 import { destination } from "@outlier/scoring-engine";
 import {
@@ -176,8 +176,11 @@ export default function FlightApp() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!mission || busy || blocked.current) return;
-    const q = questionById(mission.questionIds[mission.index]);
-    const v = validateAnswer(answer, q);
+    const q = questionById(
+      mission.questionIds[mission.index],
+      mission.contentVersion,
+    );
+    const v = validateAnswer(answer, q, { knownEntityIds });
     if (mission.deadline === null || Date.now() < mission.deadline) {
       if (!answer.trim()) {
         setNotice("Enter an answer or pass this question.");
@@ -224,16 +227,13 @@ export default function FlightApp() {
       setNotice("Select and copy the report below.");
     }
   }
-  const entities = QUESTIONS.flatMap((q) =>
-    q.answers.map((a) => ({ ...a, question: q })),
-  );
-  const discovered = entities.filter((a) => player?.discoveries[a.id]);
+  const discoveryCount = Object.keys(player?.discoveries ?? {}).length;
   const score = mission ? totalScore(mission) : 0;
   const activeReport =
     report ??
     (screen === "mission" && mission?.phase === "complete" ? mission : null);
   const current = mission
-    ? questionById(mission.questionIds[mission.index])
+    ? questionById(mission.questionIds[mission.index], mission.contentVersion)
     : null;
   const latest = mission?.results.at(-1);
   const seconds =
@@ -363,7 +363,7 @@ export default function FlightApp() {
             launch={launch}
             go={go}
             updateSettings={updateSettings}
-            discoveredCount={discovered.length}
+            discoveredCount={discoveryCount}
             heading={heading}
           />
         )}
@@ -461,7 +461,7 @@ export default function FlightApp() {
           <span>THINK DIFFERENTLY. GO FURTHER.</span>
         </div>
         <span>FREE TO EXPLORE. ALWAYS.</span>
-        <span>LOCAL FLIGHT · ESTIMATED RARITY</span>
+        <a href="/data-attribution.html">DATA &amp; SOURCES ↗</a>
       </footer>
     </div>
   );

@@ -1,3 +1,4 @@
+import { answerExplanation } from "@outlier/question-engine";
 import type { Ref, FormEvent, Dispatch, SetStateAction } from "react";
 import type { Question } from "@outlier/knowledge-schema";
 import {
@@ -11,6 +12,7 @@ import {
   progress,
   rarityScore,
   rarityTier,
+  hasRarityEstimate,
 } from "@outlier/scoring-engine";
 import { number } from "../lib/format";
 type Props = {
@@ -47,6 +49,7 @@ export default function MissionConsole({
   setAnswer,
   setNotice,
 }: Props) {
+  const matchedAnswer = current.answers.find((a) => a.id === latest?.entityId);
   return (
     <section className="mission-page">
       <div className="mission-topline">
@@ -216,14 +219,19 @@ export default function MissionConsole({
                       <strong>+{latest.score}</strong>
                     </div>
                     <p>
-                      {latest.entityId
-                        ? current.answers.find((a) => a.id === latest.entityId)
-                            ?.description
+                      {matchedAnswer
+                        ? answerExplanation(current, matchedAnswer)
                         : latest.reason}
                     </p>
                     {latest.verdict === "valid" && (
                       <p className="rarity-label">
-                        {rarityTier(latest.score)}{" "}
+                        {current.answers.some(
+                          (a) =>
+                            a.id === latest.entityId &&
+                            hasRarityEstimate(a, current.answers),
+                        )
+                          ? rarityTier(latest.score)
+                          : "Unranked"}{" "}
                         <span>
                           ESTIMATED RARITY
                           {latest.method === "fuzzy"
@@ -232,6 +240,14 @@ export default function MissionConsole({
                         </span>
                       </p>
                     )}
+                    {latest.verdict === "valid" &&
+                      matchedAnswer &&
+                      !hasRarityEstimate(matchedAnswer, current.answers) && (
+                        <p className="fine-print">
+                          No differentiated rarity estimate is available; this
+                          answer receives the neutral 60-point score.
+                        </p>
+                      )}
                     <details>
                       <summary>
                         Explore all {current.answers.length} valid answers

@@ -12,3 +12,15 @@ Read docs/product/specification.md and docs/architecture/overview.md before chan
 - Inspect actual desktop/mobile screenshots after visual changes. Record limitations honestly; do not claim a release audit or performance targets without measurement.
 - Commit coherent changes with meaningful messages. Do not rewrite Git history or remove tests to hide failures.
 - No external publishing, payments or messages without explicit user authorization. The initial request authorizes a public GitHub repository and pushes for this delivery.
+
+## Knowledge engine rules (Directive 002)
+
+- Network acquisition is explicit (`python3 -m tools.knowledge.acquire <source>`). Normal build/test/compile must remain offline and verify locked checksums and license notices.
+- Do not alter released `content-1`. Future released content bundles are immutable: bump content/template/rules versions and retain prior registries before changing facts, aliases, scoring or interpretation.
+- Canonical source IDs must be stable. Keep question-specific aliases/priors separate from entity identity. Never silently merge homonyms.
+- Use predicate-based templates, declared source universes and fail-closed attributes. Reject near/exact answer-set duplicates; report rejected candidates and coverage gaps. Counts refer to accepted substantive questions, not paraphrases or registered-but-unused templates.
+- Automatic validation does not constitute independent factual acceptance. Keep the review package's pending human status until explicitly accepted by a human reviewer.
+- Preserve content-pinned mission history, deadlines, validation versions and historical score interpretation. Schema migration must retain original discovery records.
+- Missing rarity priors remain neutral and are shown as Unranked. Do not invent response frequencies or replace editorial-1 without evidence and a new scoring snapshot.
+- Run Python adapter/compiler tests, domain invariants, data-build drift checks, production export and browser migration/ambiguity tests after knowledge changes. Keep performance/simulation measurements labelled with their actual conditions.
+- Directive 002 requests a local delivery. Do not publish or deploy this new milestone without CTO authorization for that publication.

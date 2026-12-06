@@ -1,0 +1,7 @@
+{
+  "command": "npm run build",
+  "elapsedSeconds": 8.228454750002129,
+  "exitCode": 0,
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "conditions": "Local production static export; installed dependencies and warm Next.js cache; includes content validation and data attribution/header output."
+}

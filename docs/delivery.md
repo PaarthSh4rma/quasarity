@@ -1,3 +1,5 @@
+> Current local milestone: [V0.2 IGNITION delivery](delivery-v02.md). The original record below remains historical evidence.
+
 # Delivery record — Milestones 0 and 1
 
 Date: 2026-12-06. Status: implemented and tested gameplay foundation; not the complete V1 product or a release audit.

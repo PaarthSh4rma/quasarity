@@ -55,9 +55,10 @@ export default function ExpeditionReport({
           <span>STRONGEST DISCOVERY</span>
           <strong>
             {strongest
-              ? questionById(strongest.questionId).answers.find(
-                  (a) => a.id === strongest.entityId,
-                )?.name
+              ? questionById(
+                  strongest.questionId,
+                  m.contentVersion,
+                ).answers.find((a) => a.id === strongest.entityId)?.name
               : "Still out there"}
           </strong>
         </div>
@@ -94,7 +95,7 @@ export default function ExpeditionReport({
       )}
       <div className="report-rounds">
         {m.results.map((r, i) => {
-          const q = questionById(r.questionId);
+          const q = questionById(r.questionId, m.contentVersion);
           const entity = q.answers.find((a) => a.id === r.entityId);
           return (
             <article className="report-round" key={r.questionId}>

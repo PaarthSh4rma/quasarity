@@ -2,13 +2,13 @@
 
 **The universe rewards those who think differently.**
 
-A free reverse-trivia space expedition. Give a correct answer other people might overlook; estimated rarity powers your ship. Seven questions. Unlimited departures. No account, ads or paid API.
+A free reverse-trivia expedition: seven questions, many correct answers, estimated rarity as propulsion. Unlimited local play. No accounts, ads, tracking, paid APIs or cloud backend.
 
-This repository implements the Milestone 0/1 foundation, **not the complete V1 release**. A small source-referenced bank supports the first playable loop. All rarity is an editorial estimate and every local score is unverified.
+V0.2 IGNITION adds a real offline knowledge compiler: **380 questions, nine categories and 26 active generated template families** over checksum-pinned permitted sources. All ten original questions remain playable and historical missions retain their original data/scoring. New content is automatically validated and **awaits independent human acceptance**; this is not the complete V1 release.
 
-## Run locally
+## Play locally
 
-Node 24 LTS, npm 11+, Python 3.11+.
+Node 24 LTS, npm and Python 3.11+:
 
 ```sh
 npm ci
@@ -16,28 +16,31 @@ npm run dev
 # http://localhost:3000
 ```
 
-## Verify
+Use `npm run dev -- --port 3100` if port 3000 is occupied. Production: `npm run build && npm run preview`, then http://127.0.0.1:4177.
+
+## Rebuild, inspect and verify
 
 ```sh
+python3 -m venv .venv
+.venv/bin/pip install -r tools/requirements.txt
+npm run data:build
+npm run knowledge -- summary
+npm run knowledge -- reproduce chem.group --parameters '{"group":18}'
 npm run check
+.venv/bin/python -m pytest tools
 npm run build
 npx playwright install chromium
 npm run test:e2e
-python3 -m venv .venv
-.venv/bin/pip install -r tools/requirements.txt
-.venv/bin/python -m pytest tools
 ```
 
-Lint, types, domain tests and Python content validation are included in `npm run check`; browser tests start their own production server after a build. See docs/testing.md for details.
+Normal content compilation is network-free. Acquisition of an exact approved snapshot is a separate explicit command. See the [knowledge operating guide](docs/knowledge-engine.md) for entity/question/provenance inspection, rejection reports, seeded simulation and source extension instructions.
 
-## Documentation
+## Review the delivery
 
-- [Product mandate](docs/product/specification.md)
-- [Architecture](docs/architecture/overview.md) and [decisions](docs/decisions)
-- [Design system](docs/design/system.md)
-- [Source attribution](data/sources/README.md)
-- [Rarity model](docs/decisions/0002-content-and-scoring.md)
-- [Roadmap](docs/product/roadmap.md), [limitations](docs/limitations.md) and [delivery evidence](docs/delivery.md)
-- [Deployment](docs/deployment.md) and [security](docs/security.md)
+- [V0.2 delivery and actual measurements](docs/delivery-v02.md)
+- [Deterministic human content sample](docs/review/ignition-sample.md) — acceptance pending
+- [Rarity evaluation](docs/review/rarity-evaluation.md), [sources/licenses](docs/review/source-evaluation.md) and [known limitations](docs/limitations.md)
+- [Architecture](docs/architecture/overview.md), [decisions](docs/decisions), [product directive](docs/product/directive-002.md), [roadmap](docs/product/roadmap.md)
+- [Original delivery](docs/delivery.md), [testing](docs/testing.md), [deployment](docs/deployment.md), [security](docs/security.md)
 
-Original source is copyright its contributors. No open-source license has been selected; public visibility does not itself grant a software license. Third-party facts and references retain their own terms; no third-party artwork or prose is bundled.
+Compiled country-derived database rights are ODbL 1.0; element data retains the MIT notice. The local static export offers data/license downloads. Software source licensing remains unchanged; no software open-source license has been selected. See data/generated/DATABASE-LICENSE.md and data/licenses/.

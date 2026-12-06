@@ -1,8 +1,17 @@
 import { z } from "zod";
-import { CONTENT_VERSION, SCORING_VERSION } from "@outlier/knowledge-schema";
+import {
+  CONTENT_VERSION,
+  SCORING_VERSION,
+  ContentVersionSchema,
+} from "@outlier/knowledge-schema";
 import { validateAnswer } from "@outlier/answer-validator";
 import { rarityScore } from "@outlier/scoring-engine";
-import { questionById, selectQuestions } from "@outlier/question-engine";
+import {
+  questionById,
+  composeExpedition,
+  BUNDLE,
+  knownEntityIds,
+} from "@outlier/question-engine";
 export const ResultSchema = z.object({
   questionId: z.string(),
   verdict: z.enum(["valid", "invalid", "ambiguous", "passed", "timeout"]),
@@ -16,7 +25,11 @@ export const ResultSchema = z.object({
 export const MissionSchema = z.object({
   id: z.string(),
   seed: z.string(),
-  contentVersion: z.literal(CONTENT_VERSION),
+  contentVersion: ContentVersionSchema,
+  contentChecksum: z.string().length(64).optional(),
+  compositionVersion: z.string().optional(),
+  rulesetVersion: z.string().optional(),
+  selectionRelaxations: z.array(z.string()).optional(),
   scoringVersion: z.literal(SCORING_VERSION),
   phase: z.enum(["briefing", "active", "reveal", "complete"]),
   mode: z.enum(["explore", "practice"]),
@@ -40,7 +53,12 @@ export function createMission(
   untimed = false,
   exposed: string[] = [],
 ): Mission {
+  const selection = composeExpedition(seed, exposed);
   return {
+    contentChecksum: BUNDLE.checksum,
+    compositionVersion: selection.compositionVersion,
+    rulesetVersion: BUNDLE.rulesetVersion,
+    selectionRelaxations: selection.relaxations,
     id: seed,
     seed,
     contentVersion: CONTENT_VERSION,
@@ -48,7 +66,7 @@ export function createMission(
     phase: "briefing",
     mode: untimed ? "practice" : "explore",
     duration: untimed ? null : 25,
-    questionIds: selectQuestions(seed, exposed),
+    questionIds: selection.questionIds,
     index: 0,
     deadline: null,
     results: [],
@@ -84,10 +102,10 @@ export function transition(m: Mission, event: Event): Mission {
   const expired = m.deadline !== null && event.at >= m.deadline;
   if (event.type === "tick" && !expired) return m;
   if (event.type === "submit" && event.answer.length > 120) return m;
-  const q = questionById(m.questionIds[m.index]);
+  const q = questionById(m.questionIds[m.index], m.contentVersion);
   const v =
     event.type === "submit" && !expired
-      ? validateAnswer(event.answer, q)
+      ? validateAnswer(event.answer, q, { knownEntityIds })
       : null;
   // Ambiguity is retryable and never awards points or consumes the round.
   if (v?.verdict === "ambiguous") return m;
@@ -116,7 +134,18 @@ export function parseMission(value: unknown): Mission {
   const m = MissionSchema.parse(value);
   const unique = new Set(m.questionIds);
   if (unique.size !== 7) throw new Error("Repeated questions");
-  m.questionIds.forEach(questionById);
+  m.questionIds.forEach((id) => questionById(id, m.contentVersion));
+  if (
+    m.contentVersion === CONTENT_VERSION &&
+    m.contentChecksum !== BUNDLE.checksum
+  )
+    throw new Error("Mission content checksum mismatch");
+  if (
+    m.contentVersion === CONTENT_VERSION &&
+    (m.compositionVersion !== "composition-2" ||
+      m.rulesetVersion !== "knowledge-2")
+  )
+    throw new Error("Unknown mission rules");
   const expected =
     m.phase === "complete" ? 7 : m.phase === "reveal" ? m.index + 1 : m.index;
   if (
@@ -129,11 +158,11 @@ export function parseMission(value: unknown): Mission {
     throw new Error("Invalid deadline");
   for (let i = 0; i < m.results.length; i++) {
     const r = m.results[i];
-    const q = questionById(m.questionIds[i]);
+    const q = questionById(m.questionIds[i], m.contentVersion);
     if (r.questionId !== q.id) throw new Error("Mismatched result");
     const entity = q.answers.find((a) => a.id === r.entityId);
     if (r.verdict === "valid") {
-      const v = validateAnswer(r.answer, q);
+      const v = validateAnswer(r.answer, q, { knownEntityIds });
       if (
         !entity ||
         v.entityId !== entity.id ||

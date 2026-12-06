@@ -8,7 +8,9 @@ describe("deterministic validation", () => {
     for (const q of QUESTIONS)
       for (const a of q.answers)
         for (const input of [a.name, ...a.aliases])
-          expect(validateAnswer(input, q).entityId).toBe(a.id);
+          if (q.ambiguities?.some((c) => c.alias === normalize(input))) {
+            expect(validateAnswer(input, q).verdict).toBe("ambiguous");
+          } else expect(validateAnswer(input, q).entityId).toBe(a.id);
   });
   it("does not accept substrings or near-country names", () => {
     const q = questionById("eec-founders");

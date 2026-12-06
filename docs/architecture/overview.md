@@ -1,19 +1,28 @@
 # Architecture
 
-A browser-first modular monolith: Next.js App Router statically exports a client application. No account or backend is required. TypeScript domain packages have no React dependencies. Python validates and deterministically builds authored content; it does not call a model or download unlicensed datasets.
+OUTLIER remains a browser-first modular monolith: Next.js statically exports the React player UI over independently tested TypeScript domain packages. No account, backend, tracking or paid API is required. The original native CSS/SVG identity is preserved.
+
+## Knowledge flow
+
+Explicit network acquisition → checksum-locked licensed raw snapshots → Python DatasetAdapters → stable canonical entities → versioned template/predicate compiler → structural/semantic gates → accepted content bundle + manifest + rejection report + human review package → typed runtime registry → deterministic expedition composition.
+
+Normal development, tests and builds perform no source-network requests. Source snapshots, code/curation fingerprints, licenses and immutable versions are retained. Unknown or contradictory fields are quarantined; missing required predicate attributes fail closed. The new corpus is automatically validated and awaits independent human acceptance.
 
 ## Boundaries
 
-- knowledge-schema: runtime contracts for questions and canonical entities.
-- answer-validator: normalization, canonical/alias lookup, ambiguity, conservative fuzzy matching.
-- scoring-engine: frozen estimated rarity model, tiers and fictional propulsion.
-- question-engine: seeded deterministic selection, category diversity and exposure avoidance.
-- game-engine: immutable state transitions, timed/untimed rounds and single resolution.
-- apps/web: presentation, IndexedDB persistence, migration and recovery.
-- data: authored fact sets and manifest, source references and generated content.
+- knowledge-schema: canonical/entity/question/bundle and future challenge contracts.
+- shared: common Unicode and punctuation normalization.
+- answer-validator: deterministic context-aware matching, explicit ambiguity and conservative approved corrections; no React or global dataset dependency.
+- scoring-engine: unchanged editorial-1 formula, neutral-fallback disclosure and fictional propulsion.
+- question-engine: retained versioned registries, canonical/known-identity indexes, seeded constrained composition and factual reveal explanations.
+- game-engine: immutable transitions, content/rules pinning, deadlines and exactly-once resolution.
+- apps/web: player presentation, versioned IndexedDB migration and recovery. All historical lookups name the mission's retained bundle.
+- tools/knowledge: standard-library Python adapters/compiler/inspector plus deterministic human review; TypeScript simulation/performance tools exercise the actual runtime domain modules.
 
-React handles user intent and rendering. The engine handles state and accepts explicit timestamps. A deadline survives refresh; backgrounding does not pause timed play. An expired active round resolves as a timeout on resume. Only a current round token may submit. Reveal requires an explicit next action, avoiding animation delays.
+## Compatibility and trust
 
-IndexedDB stores one validated versioned player snapshot. Gameplay waits for persistence before starting the next round, so a refresh cannot revive an already-resolved round. Storage failure is surfaced with a memory-only recovery path. Multi-tab changes trigger a safe refresh prompt. Local state is untrusted; it is never a leaderboard source.
+Content-1 is immutable. Player schema 1 migrates to 2 without reinterpreting historical question IDs, scores or deadlines. Canonical discovery identity changes are explicit and preserve the original records. New missions require the exact content-2 checksum/rules; old missions continue with content-1 validation and priors. Unknown content remains behind intentional recovery, never current-data substitution.
 
-Deployment is a static export. PWA installation and robust offline update management are deferred to Milestone 4; no offline guarantee is made in Milestone 1.
+Local scores and answer data are inspectable/editable and are not competitive proof. Static export security headers are generated from actual hydration scripts and tested in production preview. ODbL/MIT data attribution and unrestricted derivative-database downloads are part of that export. No public hosting deployment is implied.
+
+See [operating guide](../knowledge-engine.md), [ADR 0003](../decisions/0003-ignition-knowledge.md), [source evaluation](../review/source-evaluation.md) and the V0.2 delivery record for measured limits. PWA/offline startup, full daily/seeded modes and independent release audits remain later work.

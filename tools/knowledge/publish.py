@@ -1,0 +1,35 @@
+"""Copy data attribution and the derivative database into a local web directory."""
+
+import argparse
+from html import escape
+from pathlib import Path
+import json
+import shutil
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def publish(output: Path):
+    data = output / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "data/generated/content-2.json", data / "content-2.json")
+    for id in ["countries", "elements"]:
+        shutil.copyfile(ROOT / f"data/licenses/{id}.txt", data / f"{id}-LICENSE.txt")
+    b = json.loads((ROOT / "data/generated/content-2.json").read_text())
+    text = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OUTLIER · Data and attribution</title></head><body><main><h1>OUTLIER · Data and attribution</h1><p><a href="/">Return to Launch Control</a></p><p>Generated content is automatically validated and awaits independent human factual review. All rarity is estimated.</p><p>Contains information from <a href="https://github.com/mledoze/countries">mledoze/countries</a>, made available under the <a href="https://opendatacommons.org/licenses/odbl/1.0/">Open Database License (ODbL 1.0)</a>. The compiled derivative database is available under that license; this does not license the application code.</p><p>Element data: Paul Köhler, komed3/periodic-table, MIT license. No third-party images or source summaries are displayed. Mathematical facts are independently computed; the original ten explicit question sets retain their source references.</p><ul><li><a href="/data/content-2.json">Download the complete compiled derivative database</a></li><li><a href="/data/countries-LICENSE.txt">Country database license</a></li><li><a href="/data/elements-LICENSE.txt">Element data copyright and MIT license</a></li></ul><h2>Source snapshots</h2><ul>'
+    for source in b["sources"]:
+        text += f'<li><a href="{escape(source["url"])}">{escape(source["attribution"])}</a> — {escape(source["version"])} — {escape(source["license"])}</li>'
+    text += "</ul><p>See the repository review package for coverage decisions, known source defects and reproducible compilation instructions.</p></main></body></html>"
+    (output / "data-attribution.html").write_text(text)
+    print(
+        f"Created local data attribution and licensed database downloads in {output.relative_to(ROOT)}."
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dev", action="store_true", help="Generate assets for Next.js development"
+    )
+    args = parser.parse_args()
+    publish(ROOT / ("apps/web/public" if args.dev else "apps/web/out"))

@@ -5,9 +5,13 @@ import {
   totalScore,
   type Mission,
 } from "@outlier/game-engine";
-import { QUESTIONS, questionById } from "@outlier/question-engine";
+import {
+  canonicalEntity,
+  LEGACY_ENTITY_MAP,
+  questionById,
+} from "@outlier/question-engine";
 export const PlayerSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   revision: z.number().int().nonnegative(),
   settings: z.object({ untimed: z.boolean(), reducedMotion: z.boolean() }),
   mission: MissionSchema.nullable(),
@@ -18,15 +22,27 @@ export const PlayerSchema = z.object({
       questionId: z.string(),
       at: z.number().nonnegative(),
       missionId: z.string(),
+      contentVersion: z.enum(["content-1", "content-2"]),
+      originalEntityId: z.string().optional(),
     }),
   ),
   exposed: z.array(z.string()).max(1000),
   bestScore: z.number().int().min(0).max(700),
+  legacyDiscoveryRecords: z
+    .record(
+      z.string(),
+      z.object({
+        questionId: z.string(),
+        at: z.number(),
+        missionId: z.string(),
+      }),
+    )
+    .optional(),
 });
 export type Player = z.infer<typeof PlayerSchema>;
 export function freshPlayer(): Player {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     revision: 0,
     settings: { untimed: false, reducedMotion: false },
     mission: null,
@@ -52,33 +68,81 @@ export function parsePlayer(raw: unknown): Player {
       settings: { untimed: v.untimed, reducedMotion: false },
     };
   }
+  if (
+    typeof raw === "object" &&
+    raw !== null &&
+    "schemaVersion" in raw &&
+    raw.schemaVersion === 1
+  ) {
+    const oldSchema = PlayerSchema.extend({
+      schemaVersion: z.literal(1),
+      discoveries: z.record(
+        z.string(),
+        z.object({
+          questionId: z.string(),
+          at: z.number(),
+          missionId: z.string(),
+        }),
+      ),
+    });
+    const old = oldSchema.parse(raw);
+    if (old.mission) parseMission(old.mission);
+    old.history.forEach(parseMission);
+    const discoveries: Player["discoveries"] = {};
+    for (const [id, d] of Object.entries(old.discoveries)) {
+      if (
+        !questionById(d.questionId, "content-1").answers.some(
+          (a) => a.id === id,
+        )
+      )
+        throw new Error("Invalid legacy discovery");
+      const canonical = LEGACY_ENTITY_MAP[id];
+      if (!canonical) throw new Error("Unknown legacy identity");
+      if (!discoveries[canonical] || d.at < discoveries[canonical].at)
+        discoveries[canonical] = {
+          ...d,
+          contentVersion: "content-1",
+          originalEntityId: id,
+        };
+    }
+    return parsePlayer({
+      ...old,
+      schemaVersion: 2,
+      discoveries,
+      legacyDiscoveryRecords: old.discoveries,
+    });
+  }
   const p = PlayerSchema.parse(raw);
   if (p.mission) parseMission(p.mission);
   p.history.forEach((m) => {
     parseMission(m);
     if (m.phase !== "complete") throw new Error("Incomplete history");
   });
-  const validIds = new Set(
-    QUESTIONS.flatMap((q) => q.answers.map((a) => a.id)),
-  );
   for (const [id, d] of Object.entries(p.discoveries)) {
     if (
-      !validIds.has(id) ||
-      !questionById(d.questionId).answers.some((a) => a.id === id)
+      !canonicalEntity(id) ||
+      (LEGACY_ENTITY_MAP[d.originalEntityId ?? id] ??
+        d.originalEntityId ??
+        id) !== id ||
+      !questionById(d.questionId, d.contentVersion).answers.some(
+        (a) => a.id === (d.originalEntityId ?? id),
+      )
     )
       throw new Error("Unknown discovery");
   }
-  p.exposed.forEach(questionById);
+  p.exposed.forEach((id) => questionById(id));
   return p;
 }
 export function recordMission(player: Player, mission: Mission): Player {
   const discoveries = { ...player.discoveries };
   for (const r of mission.results)
-    if (r.entityId && !discoveries[r.entityId])
-      discoveries[r.entityId] = {
+    if (r.entityId && !discoveries[LEGACY_ENTITY_MAP[r.entityId] ?? r.entityId])
+      discoveries[LEGACY_ENTITY_MAP[r.entityId] ?? r.entityId] = {
         questionId: r.questionId,
         at: r.at,
         missionId: mission.id,
+        contentVersion: mission.contentVersion,
+        originalEntityId: r.entityId,
       };
   const completed = mission.phase === "complete";
   const history = completed
@@ -93,11 +157,11 @@ export function recordMission(player: Player, mission: Mission): Player {
     history,
     discoveries,
     exposed: [
-      ...new Set([
-        ...player.exposed,
-        ...mission.results.map((r) => r.questionId),
-      ]),
-    ],
+      ...player.exposed.filter(
+        (id) => !mission.results.some((r) => r.questionId === id),
+      ),
+      ...mission.results.map((r) => r.questionId),
+    ].slice(-400),
     bestScore: Math.max(player.bestScore, totalScore(mission)),
   };
 }
