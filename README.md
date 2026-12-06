@@ -28,7 +28,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest tools
 ```
 
-Domain tests, Python content validation and a production build are included in `npm run check`; browser tests start their own production server after a build. See docs/testing.md for details.
+Lint, types, domain tests and Python content validation are included in `npm run check`; browser tests start their own production server after a build. See docs/testing.md for details.
 
 ## Documentation
 
