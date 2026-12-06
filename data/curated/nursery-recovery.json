@@ -1,0 +1,335 @@
+{
+  "chem.group:2ee74bbcb820ee87": {
+    "obvious": [
+      "element:2"
+    ],
+    "reason": "Helium in balloons is the familiar noble gas. Group 18 extends to the synthetic element oganesson.",
+    "specialist": [
+      "element:118"
+    ]
+  },
+  "chem.group:3eb3239231376ba7": {
+    "obvious": [
+      "element:17"
+    ],
+    "reason": "Chlorine has common household uses. Astatine is rarely encountered outside chemistry and periodic tables.",
+    "specialist": [
+      "element:85"
+    ]
+  },
+  "chem.group:446b7e100c14bfb0": {
+    "obvious": [
+      "element:11"
+    ],
+    "reason": "Sodium is a familiar alkali metal from salt and school chemistry. Francium is a short-lived heavy element.",
+    "specialist": [
+      "element:87"
+    ]
+  },
+  "chem.group:94fff421c7a49c0d": {
+    "obvious": [
+      "element:20"
+    ],
+    "reason": "Calcium is familiar from everyday life. Strontium is a less obvious member of the same group.",
+    "specialist": [
+      "element:38"
+    ]
+  },
+  "chem.group:d2385d1bf06c4edc": {
+    "obvious": [
+      "element:13"
+    ],
+    "reason": "Aluminum is an everyday metal. Nihonium was named much later and is known mainly from the periodic table.",
+    "specialist": [
+      "element:113"
+    ]
+  },
+  "chem.group:e5049430fdfe9d62": {
+    "obvious": [
+      "element:7"
+    ],
+    "reason": "Nitrogen is an obvious atmospheric example. Moscovium is a synthetic element in the same group.",
+    "specialist": [
+      "element:115"
+    ]
+  },
+  "chem.group:edad494e769d7e2c": {
+    "obvious": [
+      "element:8"
+    ],
+    "reason": "Oxygen is the familiar atmospheric element. Tellurium belongs to the same group but is encountered far less often.",
+    "specialist": [
+      "element:52"
+    ]
+  },
+  "chem.group:fc2b997bdd5fc208": {
+    "obvious": [
+      "element:6"
+    ],
+    "reason": "Carbon is routinely encountered in biology and chemistry. Flerovium is a synthetic element in the same column.",
+    "specialist": [
+      "element:114"
+    ]
+  },
+  "chem.period:3a1f81c6d26b5d36": {
+    "obvious": [
+      "element:8"
+    ],
+    "reason": "Oxygen is familiar from the last columns of the row. Beryllium is an easily missed early element.",
+    "specialist": [
+      "element:4"
+    ]
+  },
+  "chem.period:52ca2824789a0c4f": {
+    "obvious": [
+      "element:79"
+    ],
+    "reason": "Gold is a familiar sixth-period metal. Hafnium is less familiar and sits before tantalum.",
+    "specialist": [
+      "element:72"
+    ]
+  },
+  "chem.period:65275652d8813d5a": {
+    "obvious": [
+      "element:26"
+    ],
+    "reason": "Iron is a familiar row anchor. Scandium is a transition metal people seldom encounter in everyday use.",
+    "specialist": [
+      "element:21"
+    ]
+  },
+  "chem.period:69dde90f93fc0f8e": {
+    "obvious": [
+      "element:92"
+    ],
+    "reason": "Uranium is a recognizable seventh-period element. Bohrium is a synthetic transition metal in the same period.",
+    "specialist": [
+      "element:107"
+    ]
+  },
+  "chem.period:91d7b3968a0d9b06": {
+    "obvious": [
+      "element:47"
+    ],
+    "reason": "Silver anchors the fifth row. Ruthenium is a less conspicuous platinum-group metal in the same period.",
+    "specialist": [
+      "element:44"
+    ]
+  },
+  "chem.period:f822f85450dc66f1": {
+    "obvious": [
+      "element:11"
+    ],
+    "reason": "Sodium is easy to recall at the start of the period. Argon requires remembering the endpoint of the third row.",
+    "specialist": [
+      "element:18"
+    ]
+  },
+  "chem.series:03a40812f898881b": {
+    "obvious": [
+      "element:60"
+    ],
+    "reason": "Neodymium appears in strong magnets. Thulium is a much less encountered member of the same series.",
+    "specialist": [
+      "element:69"
+    ]
+  },
+  "chem.series:88dfbb3d68847ee5": {
+    "obvious": [
+      "element:92"
+    ],
+    "reason": "Uranium is a familiar radioactive element. Berkelium is known mainly from laboratory synthesis and the actinoid series.",
+    "specialist": [
+      "element:97"
+    ]
+  },
+  "geo.landlocked:23580976f30d3f60": {
+    "obvious": [
+      "country:NPL"
+    ],
+    "reason": "Nepal is the familiar Himalayan example. Tajikistan requires recalling the countries bordering Afghanistan and China.",
+    "specialist": [
+      "country:TJK"
+    ]
+  },
+  "geo.landlocked:a9fd028d63d48210": {
+    "obvious": [
+      "country:CHE"
+    ],
+    "reason": "Switzerland is a prominent landlocked example. San Marino requires remembering a sovereign enclave inside Italy.",
+    "specialist": [
+      "country:SMR"
+    ]
+  },
+  "geo.landlocked:da5a75af3752075b": {
+    "obvious": [
+      "country:ETH"
+    ],
+    "reason": "Ethiopia is a prominent large landlocked country. Lesotho is a smaller sovereign enclave entirely inside South Africa.",
+    "specialist": [
+      "country:LSO"
+    ]
+  },
+  "geo.region:2d7368ecee78736d": {
+    "obvious": [
+      "country:AUS"
+    ],
+    "reason": "Australia is an obvious regional anchor. Tuvalu rewards knowing the independent Pacific island states.",
+    "specialist": [
+      "country:TUV"
+    ]
+  },
+  "geo.shared-border:235103aae1b7ae55": {
+    "obvious": [
+      "country:FRA"
+    ],
+    "reason": "France is the familiar western neighbor. Luxembourg rewards recalling the much shorter Moselle frontier.",
+    "specialist": [
+      "country:LUX"
+    ]
+  },
+  "geo.shared-border:479097412746d11e": {
+    "obvious": [
+      "country:ZAF"
+    ],
+    "reason": "South Africa is the obvious southern neighbor. Eswatini also touches a short stretch of Mozambique.",
+    "specialist": [
+      "country:SWZ"
+    ]
+  },
+  "geo.shared-border:4796159534676943": {
+    "obvious": [
+      "country:KEN"
+    ],
+    "reason": "Kenya anchors the border to the south. Djibouti tests the smaller state beside the Gulf of Aden.",
+    "specialist": [
+      "country:DJI"
+    ]
+  },
+  "geo.shared-border:6059025a83d9cd10": {
+    "obvious": [
+      "country:DEU"
+    ],
+    "reason": "Germany is familiar and shares the same language. Liechtenstein rewards recalling an Alpine microstate.",
+    "specialist": [
+      "country:LIE"
+    ]
+  },
+  "geo.shared-border:6e0885235f98c68b": {
+    "obvious": [
+      "country:MAR"
+    ],
+    "reason": "Morocco is a well-known Maghreb neighbor. Mauritania rewards remembering the west end of Algeria’s Saharan borders.",
+    "specialist": [
+      "country:MRT"
+    ]
+  },
+  "geo.shared-border:9ab831e68d448d8d": {
+    "obvious": [
+      "country:ZWE"
+    ],
+    "reason": "Zimbabwe is a common example north of the Limpopo. Eswatini tests knowledge of an eastern neighbor easily confused with enclosed Lesotho.",
+    "specialist": [
+      "country:SWZ"
+    ]
+  },
+  "geo.shared-border:ba7065ebe1bc09c5": {
+    "obvious": [
+      "country:KEN"
+    ],
+    "reason": "Kenya is a familiar east African neighbor. Burundi rewards remembering the northern end of Lake Tanganyika.",
+    "specialist": [
+      "country:BDI"
+    ]
+  },
+  "geo.shared-border:c85e8a3021c6a4d3": {
+    "obvious": [
+      "country:DEU"
+    ],
+    "reason": "Germany is a familiar western neighbor. Lithuania rewards knowledge of Poland’s short northeastern border.",
+    "specialist": [
+      "country:LTU"
+    ]
+  },
+  "geo.shared-border:eead273ea78fbdeb": {
+    "obvious": [
+      "country:SEN"
+    ],
+    "reason": "Senegal is a familiar western neighbor. Mauritania rewards recalling the long northwestern frontier.",
+    "specialist": [
+      "country:MRT"
+    ]
+  },
+  "geo.subregion:0e157e09851bef3f": {
+    "obvious": [
+      "country:NGA"
+    ],
+    "reason": "Nigeria anchors the region by size and recognition. Guinea-Bissau rewards distinguishing three similarly named countries.",
+    "specialist": [
+      "country:GNB"
+    ]
+  },
+  "geo.subregion:539a1dd66f94fb65": {
+    "obvious": [
+      "country:EGY"
+    ],
+    "reason": "Egypt is the Nile anchor. Sudan is easy to overlook when the region is associated mainly with the Mediterranean.",
+    "specialist": [
+      "country:SDN"
+    ]
+  },
+  "geo.subregion:7b6dcc3f1a0fbb34": {
+    "obvious": [
+      "country:KEN"
+    ],
+    "reason": "Kenya anchors East Africa for general recall. Comoros rewards remembering that this region includes Indian Ocean states.",
+    "specialist": [
+      "country:COM"
+    ]
+  },
+  "geo.subregion:816b6e299b251c83": {
+    "obvious": [
+      "country:FRA"
+    ],
+    "reason": "France is a familiar anchor. Liechtenstein rewards recalling the microstates in the Alps.",
+    "specialist": [
+      "country:LIE"
+    ]
+  },
+  "geo.subregion:9ea9ddf67ce88cb4": {
+    "obvious": [
+      "country:THA"
+    ],
+    "reason": "Thailand is a familiar mainland example. Timor-Leste requires remembering the eastern end of maritime Southeast Asia.",
+    "specialist": [
+      "country:TLS"
+    ]
+  },
+  "geo.subregion:b283c8d99b8952af": {
+    "obvious": [
+      "country:CUB"
+    ],
+    "reason": "Cuba is the conspicuous largest island state. Saint Kitts and Nevis rewards recalling the Leeward Islands.",
+    "specialist": [
+      "country:KNA"
+    ]
+  },
+  "geo.subregion:b5b18ce87a81f839": {
+    "obvious": [
+      "country:GBR"
+    ],
+    "reason": "The United Kingdom is widely familiar. Estonia rewards remembering that the Baltic states qualify under this grouping.",
+    "specialist": [
+      "country:EST"
+    ]
+  },
+  "geo.subregion:f522fc690fd7c04a": {
+    "obvious": [
+      "country:BRA"
+    ],
+    "reason": "Brazil is the largest country on the continent. Suriname requires recognizing the smaller states on the northern Atlantic coast.",
+    "specialist": [
+      "country:SUR"
+    ]
+  }
+}

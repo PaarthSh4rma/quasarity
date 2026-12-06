@@ -17,7 +17,11 @@ import {
   hasRarityEstimate,
 } from "@outlier/scoring-engine";
 import { number } from "../lib/format";
+import Playtest from "./Playtest";
+import type { PlaytestMode } from "../lib/playtest";
+
 type Props = {
+  playtestMode: PlaytestMode;
   mission: Mission;
   current: Question;
   latest: RoundResult | undefined;
@@ -50,6 +54,7 @@ export default function MissionConsole({
   submit,
   setAnswer,
   setNotice,
+  playtestMode,
 }: Props) {
   const practice = isObservatory(mission);
   const matchedAnswer = current.answers.find((a) => a.id === latest?.entityId);
@@ -61,7 +66,7 @@ export default function MissionConsole({
         </button>
         <span>
           {mission.mode === "practice"
-            ? mission.contentVersion === "content-3"
+            ? practice
               ? "OBSERVATORY PRACTICE"
               : "UNTIMED EXPLORATION"
             : "FREE EXPLORATION"}{" "}
@@ -238,7 +243,8 @@ export default function MissionConsole({
                         )
                           ? rarityTierLabel(
                               latest.score,
-                              mission.contentVersion === "content-3",
+                              mission.contentVersion === "content-3" ||
+                                mission.contentVersion === "content-4",
                             )
                           : "Unranked"}{" "}
                         <span>
@@ -300,6 +306,16 @@ export default function MissionConsole({
                     </button>
                   </div>
                 )
+              )}
+              {playtestMode === "calibration" && mission.phase === "active" && (
+                <Playtest key={mission.index} mission={mission} calibration />
+              )}
+              {playtestMode === "feedback" && mission.phase === "reveal" && (
+                <Playtest
+                  key={mission.index}
+                  mission={mission}
+                  calibration={false}
+                />
               )}
             </div>
             <aside

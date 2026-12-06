@@ -2,13 +2,14 @@ import { expect, it } from "vitest";
 import { validateAnswer } from "@outlier/answer-validator";
 import { rarityScore } from "@outlier/scoring-engine";
 import {
-  FLAGSHIP_QUESTIONS,
-  OBSERVATORY_QUESTIONS,
-  QUESTIONS,
+  SUPERNOVA_QUESTIONS as QUESTIONS,
   answerContext,
   composeSupernova,
   questionById,
 } from "./index";
+
+const FLAGSHIP_QUESTIONS = QUESTIONS.filter((q) => q.rarity?.eligible);
+const OBSERVATORY_QUESTIONS = QUESTIONS.filter((q) => !q.rarity?.eligible);
 
 it("keeps the flagship diverse and fully ranked and the Observatory neutral", () => {
   const categories = new Map<string, number>();
@@ -41,7 +42,9 @@ it("keeps mode eligibility through deterministic exhaustion", () => {
     expect(new Set(flight.questionIds).size).toBe(7);
     expect(
       flight.questionIds.every(
-        (id) => questionById(id).rarity?.eligible === (mode === "explore"),
+        (id) =>
+          questionById(id, "content-3").rarity?.eligible ===
+          (mode === "explore"),
       ),
     ).toBe(true);
   }
@@ -63,7 +66,10 @@ it("accepts every question-specific alias and scores it as its canonical entity"
 });
 
 it("keeps familiarity contextual when one canonical title appears in multiple sets", () => {
-  const first = questionById("literature.first-folio-genre:comedy");
+  const first = questionById(
+    "literature.first-folio-genre:comedy",
+    "content-3",
+  );
   const second = questionById(
     "literature.first-folio-debut:previously-unpublished",
   );

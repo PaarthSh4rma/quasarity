@@ -1,11 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import rawBundle from "../../data/generated/content-2.json" with { type: "json" };
-import currentBundle from "../../data/generated/content-3.json" with { type: "json" };
+import supernovaBundle from "../../data/generated/content-3.json" with { type: "json" };
+import currentBundle from "../../data/generated/content-4.json" with { type: "json" };
 import legacyBundle from "../../data/bundles/content-1.json" with { type: "json" };
 import { writeFileSync } from "node:fs";
 const bundle = {
-  questions: [currentBundle, rawBundle].flatMap((source) =>
+  questions: [currentBundle, supernovaBundle, rawBundle].flatMap((source) =>
     source.questions.map((q) => ({
       ...q,
       answers: q.answerIds.map((id) =>
@@ -73,7 +74,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
     userAgent: navigator.userAgent,
   }));
   writeFileSync(
-    `docs/measurements/v021-browser-${info.project.name}.json`,
+    `docs/measurements/v022-browser-${info.project.name}.json`,
     JSON.stringify(
       {
         ...timings,
@@ -97,7 +98,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await page.screenshot({
-    path: `docs/screenshots/v021-${info.project.name}-launch.png`,
+    path: `docs/screenshots/v022-${info.project.name}-launch.png`,
     fullPage: true,
   });
 });
@@ -110,7 +111,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await start(page);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/v021-${info.project.name}-gameplay.png`,
+    path: `docs/screenshots/v022-${info.project.name}-gameplay.png`,
     fullPage: true,
   });
   let score = 0;
@@ -123,7 +124,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
     if (i === 0) await page.context().setOffline(false);
     if (i === 0)
       await page.screenshot({
-        path: `docs/screenshots/v021-${info.project.name}-reveal.png`,
+        path: `docs/screenshots/v022-${info.project.name}-reveal.png`,
         fullPage: true,
       });
     await page
@@ -140,7 +141,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await expect(page.locator(".report-round")).toHaveCount(7);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/v021-${info.project.name}-report.png`,
+    path: `docs/screenshots/v022-${info.project.name}-report.png`,
     fullPage: true,
   });
   await page.getByRole("button", { name: "Share flight report" }).click();
@@ -467,9 +468,12 @@ test("data attribution offers the licensed derivative database and source notice
   await expect(
     page.getByText("Open Database License (ODbL 1.0)", { exact: true }),
   ).toBeVisible();
-  const active = await page.request.get("/data/content-3.json");
+  const active = await page.request.get("/data/content-4.json");
   expect(active.ok()).toBe(true);
   expect((await active.json()).checksum).toBe(currentBundle.checksum);
+  const archived = await page.request.get("/data/content-3.json");
+  expect(archived.ok()).toBe(true);
+  expect((await archived.json()).checksum).toBe(supernovaBundle.checksum);
   const response = await page.request.get("/data/content-2.json");
   expect(response.ok()).toBe(true);
   expect((await response.json()).checksum).toBe(rawBundle.checksum);
@@ -526,14 +530,14 @@ test("generated chemistry and mathematics render real explanations", async ({
     await page.getByRole("button", { name: "Resume expedition" }).click();
     await expect(page.getByLabel("YOUR ANSWER", { exact: true })).toBeVisible();
     await page.screenshot({
-      path: `docs/screenshots/v021-${info.project.name}-${category}.png`,
+      path: `docs/screenshots/v022-${info.project.name}-${category}.png`,
       fullPage: true,
     });
     await correct(page);
     if (category === "mathematics")
       await expect(page.locator(".reveal")).toContainText("with no remainder");
     await page.screenshot({
-      path: `docs/screenshots/v021-${info.project.name}-${category}-reveal.png`,
+      path: `docs/screenshots/v022-${info.project.name}-${category}-reveal.png`,
       fullPage: true,
     });
     expect(
@@ -575,4 +579,71 @@ test("QUASARITY launches a separate Observatory and keeps the flagship rarity po
       "Every correct Observatory answer earns 60 practice points.",
     ),
   ).toBeVisible();
+});
+
+test("playtest feedback is opt-in, persists locally and exports separately", async ({
+  page,
+}, testInfo) => {
+  await home(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Export playtest observations" }),
+  ).toHaveCount(0);
+
+  await page.goto("/?playtest=1");
+  await page.getByRole("button", { name: /^Launch expedition/ }).click();
+  await page.getByRole("button", { name: "Begin expedition" }).click();
+  await page.getByRole("button", { name: /Pass/i }).click();
+  await page.getByText("Playtest feedback", { exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Observation", exact: true })
+    .selectOption("ratings");
+  await page.getByRole("spinbutton", { name: /^Enjoyment/ }).fill("4");
+  await page.getByRole("spinbutton", { name: /^Difficulty/ }).fill("3");
+  await page.getByRole("button", { name: "Save observation" }).click();
+  await expect(
+    page.getByText("Observation saved on this device."),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `docs/screenshots/v022-${testInfo.project.name}-playtest.png`,
+    fullPage: true,
+    animations: "disabled",
+  });
+
+  await page.reload();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Export playtest observations" })
+    .click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("quasarity-playtest.json");
+  const { readFile } = await import("node:fs/promises");
+  const data = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(data.schemaVersion).toBe(1);
+  expect(data.observations).toEqual([
+    expect.objectContaining({
+      contentVersion: "content-4",
+      kind: "ratings",
+      enjoyment: 4,
+      difficulty: 3,
+    }),
+  ]);
+});
+
+test("local calibration records a first answer before revealing any ranks", async ({
+  page,
+}) => {
+  await page.goto("/?playtest=calibration");
+  await page.getByRole("checkbox", { name: "Untimed exploration" }).check();
+  await page.getByRole("button", { name: /^Launch expedition/ }).click();
+  await page.getByRole("button", { name: "Begin expedition" }).click();
+  await expect(page.getByText(/Explore all .* valid answers/)).toHaveCount(0);
+  const capture = page.getByLabel("First answer you thought of");
+  await capture.fill("My first thought");
+  await page.getByRole("button", { name: "Save observation" }).click();
+  await expect(
+    page.getByText("Observation saved on this device."),
+  ).toBeVisible();
+  await expect(page.getByLabel("YOUR ANSWER", { exact: true })).toHaveValue("");
 });

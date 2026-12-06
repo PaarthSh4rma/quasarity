@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 STELLAR NURSERY
+
+- Expand flagship to 258 questions across 12 categories and retain 357 Observatory questions.
+- Acquire a fixed year of Wikimedia attention data and recover 18 archived Observatory prompts with contextual anchors.
+- Preserve all three earlier content registries and add local playtest feedback, first-answer calibration and JSON aggregation.
+
 ## 0.2.1 — SUPERNOVA
 
 - Adopt the QUASARITY identity, original quasar mark and icon, with previous saves preserved on the same origin.

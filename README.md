@@ -6,7 +6,7 @@ The knowledge exploration game.
 
 A free reverse-trivia expedition: seven questions, many correct answers, estimated rarity as propulsion. Unlimited local play. No accounts, ads, tracking, paid APIs or cloud backend.
 
-V0.2.1 SUPERNOVA includes **403 questions across 12 categories**. Flagship expeditions use 28 questions with contextual editorial estimates. The untimed Observatory offers 375 practice questions. The original missions still resolve against their archived questions and scores. Independent factual acceptance and human playtesting are pending.
+V0.2.2 STELLAR NURSERY includes **615 questions across 12 categories**. The flagship uses 258 questions with contextual rarity estimates. The untimed Observatory offers 357 practice questions. Archived expeditions retain their original questions and scores. Independent factual acceptance and human playtesting are pending.
 
 ## Play locally
 
@@ -39,6 +39,8 @@ Normal content compilation is network-free. Acquisition of an exact approved sna
 
 ## Review the delivery
 
+- [STELLAR NURSERY delivery and measurements](docs/delivery-v022.md)
+- [Playtest instructions](docs/review/nursery-playtest.md)
 - [SUPERNOVA delivery and measurements](docs/delivery-v021.md)
 - [SUPERNOVA review sample](docs/review/supernova-sample.md), [rarity evaluation](docs/review/supernova-rarity.md) and [playtest protocol](docs/review/supernova-playtest.md)
 - [Historical V0.2 delivery](docs/delivery-v02.md)

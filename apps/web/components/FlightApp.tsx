@@ -25,6 +25,7 @@ import { Mark } from "./Planet";
 import LaunchControl from "./LaunchControl";
 import MissionConsole from "./MissionConsole";
 import ExpeditionReport from "./ExpeditionReport";
+import { exportPlaytest, type PlaytestMode } from "../lib/playtest";
 import {
   AtlasView,
   CodexView,
@@ -85,6 +86,8 @@ export default function FlightApp() {
     [adopt],
   );
 
+  const [playtestMode, setPlaytestMode] = useState<PlaytestMode>(null);
+
   useEffect(() => {
     let active = true;
     loadPlayer()
@@ -92,6 +95,16 @@ export default function FlightApp() {
         if (active) {
           setNow(Date.now());
           adopt(p);
+          const requested = new URLSearchParams(location.search).get(
+            "playtest",
+          );
+          setPlaytestMode(
+            requested === "calibration"
+              ? requested
+              : requested === "1"
+                ? "feedback"
+                : null,
+          );
         }
       })
       .catch((e) => {
@@ -208,17 +221,26 @@ export default function FlightApp() {
     setShare("");
     setReport(null);
   }
-  function exportData() {
-    if (!player) return;
-    const blob = new Blob([JSON.stringify(player, null, 2)], {
+  function downloadJson(data: unknown, name: string) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "quasarity-flight-data.json";
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function exportData() {
+    if (player) downloadJson(player, "quasarity-flight-data.json");
+  }
+  function exportPlaytestData() {
+    try {
+      downloadJson(exportPlaytest(), "quasarity-playtest.json");
+    } catch {
+      setNotice("Could not read local playtest observations.");
+    }
   }
   async function copyReport(m: Mission) {
     const text = `QUASARITY · ${totalScore(m)}/${missionMaxScore(m)} · ${m.results.filter((r) => r.verdict === "valid").length}/7 discoveries · ${missionLabel(m)}. ${isObservatory(m) ? "Practice points" : "Estimated rarity"} · local unverified score.`;
@@ -407,6 +429,7 @@ export default function FlightApp() {
               submit={submit}
               setAnswer={setAnswer}
               setNotice={setNotice}
+              playtestMode={playtestMode}
             />
           )}
         {player && activeReport && (
@@ -453,6 +476,7 @@ export default function FlightApp() {
             hasFlight={!!hasFlight}
             updateSettings={updateSettings}
             exportData={exportData}
+            exportObservations={playtestMode ? exportPlaytestData : undefined}
             commit={commit}
             setNotice={setNotice}
           />

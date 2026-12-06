@@ -134,7 +134,8 @@ export function CodexView({ player, heading, go, hasFlight }: Base & Nav) {
                 {hasRarityEstimate(a, a.question.answers)
                   ? rarityTierLabel(
                       rarityScore(a, a.question.answers),
-                      player.discoveries[a.id].contentVersion === "content-3",
+                      player.discoveries[a.id].contentVersion === "content-3" ||
+                        player.discoveries[a.id].contentVersion === "content-4",
                     )
                   : "Unranked"}{" "}
                 <small>ESTIMATED</small>
@@ -247,6 +248,7 @@ export function SettingsView({
   hasFlight,
   updateSettings,
   exportData,
+  exportObservations,
   commit,
   setNotice,
 }: Base & {
@@ -254,6 +256,7 @@ export function SettingsView({
   hasFlight: boolean;
   updateSettings: (settings: Player["settings"]) => Promise<void>;
   exportData: () => void;
+  exportObservations?: () => void;
   commit: (p: Player, reset?: boolean) => Promise<boolean>;
   setNotice: (notice: string) => void;
 }) {
@@ -317,6 +320,20 @@ export function SettingsView({
             Export flight data ↗
           </button>
         </div>
+        {exportObservations && (
+          <div className="setting-row">
+            <div>
+              <h2>Local playtest observations</h2>
+              <p>
+                Export saved observations as a separate file. Share it only if
+                you choose.
+              </p>
+            </div>
+            <button className="secondary" onClick={exportObservations}>
+              Export playtest observations
+            </button>
+          </div>
+        )}
         <div className="setting-row">
           <div>
             <h2>A fresh departure</h2>
@@ -357,7 +374,7 @@ export function SettingsView({
           )}
         </div>
         <p className="fine-print">
-          Content snapshot: content-3 · Estimated rarity: editorial-1
+          Content snapshot: content-4 · Estimated rarity: editorial-1
           <br />
           Audio is off. Data import, installation and offline startup are not
           yet available.

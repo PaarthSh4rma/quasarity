@@ -30,3 +30,8 @@ Read docs/product/specification.md and docs/architecture/overview.md before chan
 - Preserve the established IndexedDB origin, database name, store, schema, internal import contracts and archived registries. New content versions must preserve old mission deadlines, scores and validation.
 - Keep unranked questions out of the flagship, including sampler fallback. Each flagship question needs documented question-specific salience, complete priors and multiple rank levels. Observatory is the untimed practice pool.
 - Run the SUPERNOVA compiler check and exercise both modes in the production export. Label editorial estimates and synthetic simulation separately from playtester feedback.
+
+## STELLAR NURSERY
+
+- Keep familiarity acquisition opt-in, identifiable and cacheable. Pin the observed window and mappings, retain missing observations as missing and keep raw traffic out of player UI.
+- Preserve all archived bundles and apply named contextual anchors before promoting a recovered prompt. Playtest export and aggregation stay local and separate first answers from strategic responses.

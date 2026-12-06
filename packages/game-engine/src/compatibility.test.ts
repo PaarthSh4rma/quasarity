@@ -5,12 +5,15 @@ import {
   parseMission,
   roundToken,
   totalScore,
+  missionMaxScore,
   type Mission,
 } from "./index";
 import {
   LEGACY_QUESTIONS,
   IGNITION_QUESTIONS,
   IGNITION_BUNDLE,
+  SUPERNOVA_BUNDLE,
+  SUPERNOVA_QUESTIONS,
   QUESTIONS,
   questionById,
 } from "@outlier/question-engine";
@@ -124,5 +127,35 @@ it("restores an IGNITION save using its original checksum, answer and rank", () 
   expect(questionById("rocky-worlds").rarity?.eligible).toBe(false);
   expect(() =>
     parseMission({ ...original, contentChecksum: "0".repeat(64) }),
+  ).toThrow("checksum");
+});
+
+it("preserves a content-3 Observatory score for a question promoted in content-4", () => {
+  const q = questionById("geo.region:2d7368ecee78736d", "content-3");
+  expect(q.rarity?.eligible).toBe(false);
+  expect(questionById(q.id, "content-4").rarity?.eligible).toBe(true);
+  const other = SUPERNOVA_QUESTIONS.filter(
+    (item) => item.id !== q.id && !item.rarity?.eligible,
+  ).slice(0, 6);
+  let mission: Mission = {
+    ...createMission("archived-observatory", 0, true),
+    contentChecksum: SUPERNOVA_BUNDLE.checksum,
+    contentVersion: "content-3",
+    rulesetVersion: SUPERNOVA_BUNDLE.rulesetVersion,
+    compositionVersion: SUPERNOVA_BUNDLE.compositionVersion,
+    questionIds: [q.id, ...other.map((item) => item.id)],
+  };
+  mission = transition(mission, { type: "start", at: 0 });
+  mission = transition(mission, {
+    type: "submit",
+    at: 1,
+    answer: "Tuvalu",
+    token: roundToken(mission),
+  });
+  expect(totalScore(mission)).toBe(60);
+  expect(parseMission(mission)).toEqual(mission);
+  expect(missionMaxScore(mission)).toBe(420);
+  expect(() =>
+    parseMission({ ...mission, contentChecksum: "0".repeat(64) }),
   ).toThrow("checksum");
 });

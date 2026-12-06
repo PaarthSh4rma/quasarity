@@ -2,6 +2,8 @@
 
 The knowledge exploration game. **Extraordinary answers. Extraordinary distances.** The working name combines quasar and rarity and awaits trademark and domain clearance. [Directive 003](directive-003.md) supersedes the historical name, tagline and content strategy below. Flagship expeditions use seven eligible rarity questions. Observatory offers untimed practice at 60 points per correct answer from the wider unranked bank.
 
+[Directive 004](directive-004.md) expands the flagship pool and formalizes local review. Estimated rarity combines contextual judgment with optional familiarity evidence. Archived flights retain their original content and scores. A volunteer can explicitly capture and export observations locally.
+
 # PROJECT OUTLIER
 ## Founding Product Specification & Engineering Mandate — V1.0
 

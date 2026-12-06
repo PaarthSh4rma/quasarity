@@ -50,6 +50,15 @@ export function answerExplanation(question: Question, answer: Entity): string {
         return `${base} raised to power ${p.exponent} is ${value}.`;
     }
   }
+  if (question.sourceIds?.[0]?.startsWith("nursery:")) {
+    if (t.startsWith("cinema.oscar-"))
+      return `${answer.name} is recorded as an Academy Award winner in this award category and ceremony period.`;
+    if (t.startsWith("cricket.tournament-"))
+      return `The match records for ${p.scope} include ${answer.name} with the required performance.`;
+    if (t.includes(".nobel-"))
+      return `${answer.name} received the named Nobel Prize during the ${p.scope} award years.`;
+    return `The cited record includes ${answer.name} within this question’s factual scope.`;
+  }
   if (question.sourceIds?.[0]?.startsWith("supernova:")) {
     if (t === "astronomy.satellite-family")
       return question.parameters?.part === "galilean"

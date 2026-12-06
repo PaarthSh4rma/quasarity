@@ -910,3 +910,33 @@ textarea {
     top: 440px;
   }
 }
+
+.playtest-panel {
+  margin-top: 1rem;
+}
+
+.playtest-panel form,
+.playtest-panel label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.playtest-panel form {
+  margin-top: 0.75rem;
+}
+
+.playtest-panel select,
+.playtest-panel textarea,
+.playtest-panel input {
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem;
+  background: #111723;
+  color: #f0eee8;
+  border: 1px solid #737b86;
+}
+
+.playtest-panel textarea {
+  min-height: 4rem;
+  resize: vertical;
+}

@@ -1,4 +1,12 @@
-# Known limitations — QUASARITY V0.2.1
+# Known limitations — QUASARITY V0.2.2
+
+- The milestone meets the flagship minimum. The stretch goals still need 242 flagship prompts, 385 total prompts and six more categories with at least 30 eligible questions. The current largest category is Cinema at 45 of 258 flagship questions.
+- Familiarity is based on an English Wikipedia window and only 18 questions use the contextual recovery model. The remaining 240 flagship questions use editorial estimates. Independent review and actual player-response calibration remain open.
+- The archive model and score transform remain stable. Continued topic coverage and geographic fairness need tester evidence. Eight new small answer sets should receive explicit replay and maximum-score review.
+- The benchmark repeatedly exhausts parts of the finite bank over a 140-round horizon. It measures the stock sampler with synthetic answer strategies. Device and assistive technology limits from SUPERNOVA still apply.
+- Playtest observations stay in the browser profile. Each tester should use a separate profile and explicitly export a structured file. One first-answer response per person and question is a protocol requirement.
+
+## Historical SUPERNOVA limitations
 
 - The 403-question bank has 28 flagship questions and 375 unranked Observatory questions. The new finished sets deepen seven categories, but the flagship needs 472 more eligible questions and broader depth to meet the target. The full bank still depends heavily on geography, chemistry and mathematics.
 - The salience bands are editorial estimates about contextual recall. Independent factual review and human playtesting are pending. There is no empirical calibration or real-player response telemetry.

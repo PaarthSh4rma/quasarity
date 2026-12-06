@@ -32,3 +32,9 @@ See [operating guide](../knowledge-engine.md), [ADR 0003](../decisions/0003-igni
 The SUPERNOVA build pins the IGNITION checksum, audits every older question and ingests a versioned local snapshot of independently authored facts and references. It emits content-3, the eligibility audit and a review worksheet. Question records carry per-prompt salience provenance.
 
 The runtime retains all three registries. Archived responses use their own identity index, scoring, questions and validation rules. New launches call Composition V3 with an explicit flagship or Observatory pool. Relaxation keeps that pool. Observatory progress cannot replace a player's flagship best score. The data attribution page offers both compiled licensed databases. See [ADR 0004](../decisions/0004-supernova.md).
+
+## STELLAR NURSERY
+
+Content-4 pins content-3 and adds a reproducible offline overlay. A separate developer acquisition command resolves a bounded set of Wikimedia article IDs and records a fixed monthly attention window. The offline compiler takes the locked snapshot, reviewed contextual overrides, and eight factual packs through the existing answer-set and provenance validators. Composition V4 widens the flagship recent-history window while keeping the eligibility gate in every fallback.
+
+The static client retains the three earlier content registries. Local opt-in playtest observations use separate storage keys and export only when requested. A developer command imports contributed files off the player’s device. First-answer calibration and strategic feedback use distinct observation kinds.

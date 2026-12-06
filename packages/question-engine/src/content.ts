@@ -7,11 +7,13 @@ import {
   type Question,
   type Entity,
 } from "@outlier/knowledge-schema";
-import raw from "../../../data/generated/content-3.json";
+import raw from "../../../data/generated/content-4.json";
+import supernovaRaw from "../../../data/generated/content-3.json";
 import ignitionRaw from "../../../data/generated/content-2.json";
 import legacyRaw from "../../../data/bundles/content-1.json";
 const initializationStart = performance.now();
 export const BUNDLE = BundleSchema.parse(raw);
+export const SUPERNOVA_BUNDLE = BundleSchema.parse(supernovaRaw);
 export const IGNITION_BUNDLE = BundleSchema.parse(ignitionRaw);
 export const CANONICAL_ENTITIES = BUNDLE.entities;
 export const LEGACY_ENTITY_MAP = BUNDLE.legacyEntityMap;
@@ -32,6 +34,7 @@ function loadQuestions(bundle: typeof BUNDLE): Question[] {
   }));
 }
 export const QUESTIONS = loadQuestions(BUNDLE);
+export const SUPERNOVA_QUESTIONS = loadQuestions(SUPERNOVA_BUNDLE);
 export const IGNITION_QUESTIONS = loadQuestions(IGNITION_BUNDLE);
 export const FLAGSHIP_QUESTIONS = QUESTIONS.filter((q) => q.rarity?.eligible);
 export const OBSERVATORY_QUESTIONS = QUESTIONS.filter(
@@ -47,10 +50,12 @@ export const LEGACY_QUESTIONS = legacyRaw.questions.map((q) =>
 const indexes = {
   "content-1": new Map(LEGACY_QUESTIONS.map((q) => [q.id, q])),
   "content-2": new Map(IGNITION_QUESTIONS.map((q) => [q.id, q])),
-  "content-3": new Map(QUESTIONS.map((q) => [q.id, q])),
+  "content-3": new Map(SUPERNOVA_QUESTIONS.map((q) => [q.id, q])),
+  "content-4": new Map(QUESTIONS.map((q) => [q.id, q])),
 };
 if (
-  indexes["content-3"].size !== QUESTIONS.length ||
+  indexes["content-4"].size !== QUESTIONS.length ||
+  indexes["content-3"].size !== SUPERNOVA_QUESTIONS.length ||
   indexes["content-2"].size !== IGNITION_QUESTIONS.length
 )
   throw new Error("Duplicate question identifiers");
@@ -89,12 +94,24 @@ function identityLookup(entities: typeof CANONICAL_ENTITIES) {
   };
 }
 export const knownEntityIds = identityLookup(CANONICAL_ENTITIES);
-const ignitionKnownEntityIds = identityLookup(IGNITION_BUNDLE.entities);
+const legacyGeneratedIds = identityLookup(IGNITION_BUNDLE.entities);
+const identityIndexes = {
+  "content-1": legacyGeneratedIds,
+  "content-2": legacyGeneratedIds,
+  "content-3": identityLookup(SUPERNOVA_BUNDLE.entities),
+  "content-4": knownEntityIds,
+};
+const pinnedBundles = {
+  "content-1": null,
+  "content-2": IGNITION_BUNDLE,
+  "content-3": SUPERNOVA_BUNDLE,
+  "content-4": BUNDLE,
+};
+export function contentBundle(version: ContentVersion) {
+  return pinnedBundles[version];
+}
 export function answerContext(version: ContentVersion) {
-  return {
-    knownEntityIds:
-      version === "content-3" ? knownEntityIds : ignitionKnownEntityIds,
-  };
+  return { knownEntityIds: identityIndexes[version] };
 }
 export const CONTENT_INITIALIZATION_MS =
   performance.now() - initializationStart;

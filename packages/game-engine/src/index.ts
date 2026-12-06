@@ -8,10 +8,10 @@ import { validateAnswer } from "@outlier/answer-validator";
 import { rarityScore } from "@outlier/scoring-engine";
 import {
   questionById,
-  composeSupernova,
+  composeNursery,
   BUNDLE,
   answerContext,
-  IGNITION_BUNDLE,
+  contentBundle,
 } from "@outlier/question-engine";
 export const ResultSchema = z.object({
   questionId: z.string(),
@@ -55,7 +55,7 @@ export function createMission(
   exposed: string[] = [],
   mode: Mission["mode"] = untimed ? "practice" : "explore",
 ): Mission {
-  const selection = composeSupernova(seed, exposed, mode);
+  const selection = composeNursery(seed, exposed, mode);
   return {
     contentChecksum: BUNDLE.checksum,
     compositionVersion: selection.compositionVersion,
@@ -137,12 +137,7 @@ export function parseMission(value: unknown): Mission {
   const unique = new Set(m.questionIds);
   if (unique.size !== 7) throw new Error("Repeated questions");
   m.questionIds.forEach((id) => questionById(id, m.contentVersion));
-  const pinned =
-    m.contentVersion === "content-2"
-      ? IGNITION_BUNDLE
-      : m.contentVersion === CONTENT_VERSION
-        ? BUNDLE
-        : null;
+  const pinned = contentBundle(m.contentVersion);
   if (pinned && m.contentChecksum !== pinned.checksum)
     throw new Error("Mission content checksum mismatch");
   if (
@@ -153,7 +148,7 @@ export function parseMission(value: unknown): Mission {
   )
     throw new Error("Unknown mission rules");
   if (
-    m.contentVersion === CONTENT_VERSION &&
+    (m.contentVersion === "content-3" || m.contentVersion === "content-4") &&
     m.questionIds.some(
       (id) =>
         questionById(id, m.contentVersion).rarity?.eligible !==
@@ -191,7 +186,11 @@ export function parseMission(value: unknown): Mission {
 }
 
 export function isObservatory(mission: Mission) {
-  return mission.contentVersion === "content-3" && mission.mode === "practice";
+  return (
+    (mission.contentVersion === "content-3" ||
+      mission.contentVersion === "content-4") &&
+    mission.mode === "practice"
+  );
 }
 
 export function missionMaxScore(mission: Mission) {

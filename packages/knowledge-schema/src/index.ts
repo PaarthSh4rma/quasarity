@@ -1,10 +1,11 @@
 import { z } from "zod";
-export const CONTENT_VERSION = "content-3";
+export const CONTENT_VERSION = "content-4";
 export const SCORING_VERSION = "editorial-1";
 export const ContentVersionSchema = z.enum([
   "content-1",
   "content-2",
   "content-3",
+  "content-4",
 ]);
 export type ContentVersion = z.infer<typeof ContentVersionSchema>;
 export const EntitySchema = z.object({
@@ -54,7 +55,9 @@ const QuestionFields = {
     .object({
       eligible: z.boolean(),
       reason: z.string(),
-      signal: z.literal("question-editorial-v1").nullable(),
+      signal: z
+        .enum(["question-editorial-v1", "familiarity-context-v1"])
+        .nullable(),
       regionalScope: z.string(),
     })
     .optional(),
@@ -79,11 +82,15 @@ export const QuestionRecordSchema = z.object({
 });
 export const CanonicalEntitySchema = EntitySchema.omit({ prominence: true });
 export const BundleSchema = z.object({
-  version: z.enum(["content-2", "content-3"]),
+  version: z.enum(["content-2", "content-3", "content-4"]),
   schemaVersion: z.literal(2),
   scoringVersion: z.literal(SCORING_VERSION),
-  compositionVersion: z.enum(["composition-2", "composition-3"]),
-  rulesetVersion: z.enum(["knowledge-2", "knowledge-3"]),
+  compositionVersion: z.enum([
+    "composition-2",
+    "composition-3",
+    "composition-4",
+  ]),
+  rulesetVersion: z.enum(["knowledge-2", "knowledge-3", "knowledge-4"]),
   checksum: z.string().regex(/^[a-f0-9]{64}$/),
   entities: z.array(CanonicalEntitySchema),
   questions: z.array(QuestionRecordSchema).min(7),

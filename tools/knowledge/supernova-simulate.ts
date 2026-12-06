@@ -6,10 +6,10 @@ import { rarityScore } from "@outlier/scoring-engine";
 import {
   answerContext,
   answerOverlap,
-  BUNDLE,
+  SUPERNOVA_BUNDLE as BUNDLE,
   composeSupernova,
   CONTENT_INITIALIZATION_MS,
-  FLAGSHIP_QUESTIONS,
+  SUPERNOVA_QUESTIONS,
   questionById,
 } from "@outlier/question-engine";
 
@@ -46,7 +46,9 @@ function simulate(count: number) {
       "explore",
     );
     elapsed.push(performance.now() - start);
-    const questions = flight.questionIds.map((id) => questionById(id));
+    const questions = flight.questionIds.map((id) =>
+      questionById(id, "content-3"),
+    );
     if (flight.relaxations.length) flightsWithFallback++;
     for (const level of flight.relaxations) increase(relaxation, level);
     increase(
@@ -89,6 +91,9 @@ function simulate(count: number) {
     samplingMs: { p50: quantile(elapsed, 0.5), p95: quantile(elapsed, 0.95) },
   };
 }
+const FLAGSHIP_QUESTIONS = SUPERNOVA_QUESTIONS.filter(
+  (q) => q.rarity?.eligible,
+);
 const validationMs = Array.from({ length: 2000 }, (_, i) => {
   const q = FLAGSHIP_QUESTIONS[i % FLAGSHIP_QUESTIONS.length];
   const start = performance.now();

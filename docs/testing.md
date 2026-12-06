@@ -29,3 +29,9 @@ CI runs dependency audit, lint/types/domain tests, Python tests/format, determin
 ## SUPERNOVA verification
 
 Run `npm run data:build` and verify there is no drift in the generated content and review worksheets. The browser suite checks the QUASARITY identity and icon, both current modes and archive storage. Use `TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx tools/knowledge/supernova-simulate.ts` for the 1,000-flight deterministic benchmark.
+
+## STELLAR NURSERY
+
+Run `npm run check`, `python3 -m pytest tools`, `black --check tools/knowledge`, `npm run data:build`, `npm run build`, and `npm run test:e2e`. The new cases check Wikimedia cache replay, identity mapping, sparse observations, contextual anchors, pack gates, the content-3 save boundary, production feedback export and pre-reveal calibration.
+
+Reproduce the sequential sampler benchmark with `TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx tools/knowledge/nursery-simulate.ts`. Follow the separate [human review protocol](review/nursery-playtest.md) for voluntary observations.

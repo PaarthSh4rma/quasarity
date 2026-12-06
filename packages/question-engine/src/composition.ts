@@ -1,8 +1,9 @@
-import type { Question } from "@outlier/knowledge-schema";
+import type { ContentVersion, Question } from "@outlier/knowledge-schema";
 import {
   QUESTIONS,
   FLAGSHIP_QUESTIONS,
   OBSERVATORY_QUESTIONS,
+  SUPERNOVA_QUESTIONS,
   questionById,
 } from "./content";
 import { randomFromSeed } from "./random";
@@ -53,6 +54,7 @@ export function composeExpedition(
   exposed: string[] = [],
   configuration: Partial<CompositionConstraints> = {},
   pool: Question[] = QUESTIONS,
+  version?: ContentVersion,
 ) {
   if (pool.length < 7)
     throw new Error("A playable bundle must have at least seven questions");
@@ -82,7 +84,7 @@ export function composeExpedition(
     .slice(-7)
     .map((id) => {
       try {
-        return questionById(id);
+        return questionById(id, version);
       } catch {
         return null;
       }
@@ -199,12 +201,38 @@ export function selectQuestions(
 }
 
 /** New expeditions keep their mode-specific pool even after every relaxation. */
-export function composeSupernova(
+export function composeNursery(
   seed: string,
   exposed: string[],
   mode: "explore" | "practice",
 ) {
   const pool = mode === "explore" ? FLAGSHIP_QUESTIONS : OBSERVATORY_QUESTIONS;
+  const selection = composeExpedition(
+    seed,
+    exposed,
+    {
+      recentWindow:
+        mode === "explore"
+          ? Math.min(56, Math.floor((pool.length - 7) / 7) * 7)
+          : 28,
+      minimumCategories: 5,
+      maximumPerCategory: 2,
+      withinOverlap: 0.45,
+    },
+    pool,
+  );
+  return { ...selection, compositionVersion: "composition-4" as const };
+}
+
+/** Retain the V3 composition policy for reproducible archived simulations. */
+export function composeSupernova(
+  seed: string,
+  exposed: string[],
+  mode: "explore" | "practice",
+) {
+  const pool = SUPERNOVA_QUESTIONS.filter(
+    (q) => q.rarity?.eligible === (mode === "explore"),
+  );
   const selection = composeExpedition(
     seed,
     exposed,
@@ -215,6 +243,7 @@ export function composeSupernova(
       withinOverlap: 0.45,
     },
     pool,
+    "content-3",
   );
   return { ...selection, compositionVersion: "composition-3" as const };
 }
