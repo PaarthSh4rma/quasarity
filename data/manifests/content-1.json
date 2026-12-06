@@ -1,0 +1,28 @@
+{
+  "version": "content-1",
+  "verified": "2026-12-06",
+  "questions": 10,
+  "categories": [
+    "Astronomy",
+    "History",
+    "Literature",
+    "Mathematics",
+    "Nature",
+    "Science",
+    "Technology"
+  ],
+  "license": "Original factual compilation; no software license selected.",
+  "sources": [
+    "https://european-union.europa.eu/principles-countries-history/eu-enlargement_en",
+    "https://mathworld.wolfram.com/PlatonicSolid.html",
+    "https://mathworld.wolfram.com/PrimeNumber.html",
+    "https://science.nasa.gov/exoplanets/terrestrial/",
+    "https://science.nasa.gov/solar-system/planets/",
+    "https://www.bipm.org/en/measurement-units/",
+    "https://www.bronte.org.uk/the-lives-of-the-brontes",
+    "https://www.rfc-editor.org/rfc/rfc8259",
+    "https://www.rfc-editor.org/rfc/rfc9110.html",
+    "https://www.worldwildlife.org/species/rhino/"
+  ],
+  "status": "Milestone 1 small reviewed bank. 290 questions short of the V1 300-question target; seven categories, one short of the eight-category target."
+}
