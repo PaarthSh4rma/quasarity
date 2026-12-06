@@ -9,6 +9,8 @@ import {
 } from "./index";
 import {
   LEGACY_QUESTIONS,
+  IGNITION_QUESTIONS,
+  IGNITION_BUNDLE,
   QUESTIONS,
   questionById,
 } from "@outlier/question-engine";
@@ -96,4 +98,31 @@ it("ambiguity retries do not extend a deadline and an expired retry scores zero"
   });
   expect(resolved.results[0].verdict).toBe("valid");
   expect(resolved.results[0].entityId).toBe("country:COD");
+});
+
+it("restores an IGNITION save using its original checksum, answer and rank", () => {
+  const ids = IGNITION_QUESTIONS.filter((q) => q.id !== "rocky-worlds")
+    .slice(0, 6)
+    .map((q) => q.id);
+  let original: Mission = {
+    ...createMission("ignition-save", 0),
+    contentVersion: "content-2",
+    compositionVersion: "composition-2",
+    rulesetVersion: "knowledge-2",
+    contentChecksum: IGNITION_BUNDLE.checksum,
+    questionIds: ["rocky-worlds", ...ids],
+  };
+  original = transition(original, { type: "start", at: 10 });
+  expect(parseMission(original).deadline).toBe(25010);
+  original = transition(original, {
+    type: "submit",
+    at: 500,
+    token: roundToken(original),
+    answer: "Mercurry",
+  });
+  expect(parseMission(original).results[0].score).toBe(100);
+  expect(questionById("rocky-worlds").rarity?.eligible).toBe(false);
+  expect(() =>
+    parseMission({ ...original, contentChecksum: "0".repeat(64) }),
+  ).toThrow("checksum");
 });

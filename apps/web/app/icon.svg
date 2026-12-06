@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <rect width="36" height="36" rx="7" fill="#080b10"/>
+  <g color="#f1f0e9">
+    <ellipse cx="18" cy="18" rx="14" ry="5" transform="rotate(-24 18 18)" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <path fill="currentColor" d="m18 3 3.1 10.6L18 17l-3.1-3.4L18 3Zm0 30-3.1-10.6L18 19l3.1 3.4L18 33Z"/>
+    <circle cx="18" cy="18" r="3.1" fill="currentColor"/>
+  </g>
+</svg>

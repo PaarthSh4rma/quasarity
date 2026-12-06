@@ -16,5 +16,5 @@ class Handler(SimpleHTTPRequestHandler):
         if args and str(args[1] if len(args)>1 else '') not in ('200','304'):
             super().log_message(format,*args)
 if __name__=='__main__':
-    print('OUTLIER preview: http://127.0.0.1:4177',flush=True)
+    print('QUASARITY preview: http://127.0.0.1:4177',flush=True)
     ThreadingHTTPServer(('127.0.0.1',4177),partial(Handler,directory=str(ROOT))).serve_forever()

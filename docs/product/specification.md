@@ -1,3 +1,7 @@
+# QUASARITY — Current product identity
+
+The knowledge exploration game. **Extraordinary answers. Extraordinary distances.** The working name combines quasar and rarity and awaits trademark and domain clearance. [Directive 003](directive-003.md) supersedes the historical name, tagline and content strategy below. Flagship expeditions use seven eligible rarity questions. Observatory offers untimed practice at 60 points per correct answer from the wider unranked bank.
+
 # PROJECT OUTLIER
 ## Founding Product Specification & Engineering Mandate — V1.0
 

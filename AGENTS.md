@@ -1,4 +1,4 @@
-# OUTLIER engineering rules
+# QUASARITY engineering rules
 
 Read docs/product/specification.md and docs/architecture/overview.md before changing product behavior.
 
@@ -11,7 +11,7 @@ Read docs/product/specification.md and docs/architecture/overview.md before chan
 - Add meaningful tests for domain changes. Run npm run check, npm run test:e2e and production build for gameplay changes. Run Python validation for content changes.
 - Inspect actual desktop/mobile screenshots after visual changes. Record limitations honestly; do not claim a release audit or performance targets without measurement.
 - Commit coherent changes with meaningful messages. Do not rewrite Git history or remove tests to hide failures.
-- No external publishing, payments or messages without explicit user authorization. The initial request authorizes a public GitHub repository and pushes for this delivery.
+- No external publishing, payments or messages without explicit user authorization. The user authorized renaming the existing repository and workspace folder. External publication still requires authorization for the milestone.
 
 ## Knowledge engine rules (Directive 002)
 
@@ -24,3 +24,9 @@ Read docs/product/specification.md and docs/architecture/overview.md before chan
 - Missing rarity priors remain neutral and are shown as Unranked. Do not invent response frequencies or replace editorial-1 without evidence and a new scoring snapshot.
 - Run Python adapter/compiler tests, domain invariants, data-build drift checks, production export and browser migration/ambiguity tests after knowledge changes. Keep performance/simulation measurements labelled with their actual conditions.
 - Directive 002 requests a local delivery. Do not publish or deploy this new milestone without CTO authorization for that publication.
+
+## SUPERNOVA
+
+- Preserve the established IndexedDB origin, database name, store, schema, internal import contracts and archived registries. New content versions must preserve old mission deadlines, scores and validation.
+- Keep unranked questions out of the flagship, including sampler fallback. Each flagship question needs documented question-specific salience, complete priors and multiple rank levels. Observatory is the untimed practice pool.
+- Run the SUPERNOVA compiler check and exercise both modes in the production export. Label editorial estimates and synthetic simulation separately from playtester feedback.

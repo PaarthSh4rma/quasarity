@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import {
-  BUNDLE,
+  IGNITION_BUNDLE,
   QUESTIONS,
   LEGACY_QUESTIONS,
   questionById,
@@ -10,7 +10,7 @@ import {
 import { ChallengeDescriptorSchema } from "@outlier/knowledge-schema";
 it("retains every original prompt and historical score prior under its original bundle", () => {
   for (const q of LEGACY_QUESTIONS) {
-    const latest = questionById(q.id);
+    const latest = questionById(q.id, "content-2");
     expect(latest.prompt).toBe(q.prompt);
     expect(latest.answers.map((a) => a.prominence)).toEqual(
       q.answers.map((a) => a.prominence),
@@ -77,7 +77,7 @@ it("pins future share/day contracts to explicit versions and question identities
     schemaVersion: 1,
     seed: "contract",
     contentVersion: "content-2",
-    contentChecksum: BUNDLE.checksum,
+    contentChecksum: IGNITION_BUNDLE.checksum,
     scoringVersion: "editorial-1",
     compositionVersion: "composition-2",
     rulesetVersion: "knowledge-2",

@@ -60,3 +60,8 @@ export function hasRarityEstimate(answer: Entity, answers: Entity[]): boolean {
       2
   );
 }
+
+export function rarityTierLabel(score: number, currentIdentity: boolean) {
+  const tier = rarityTier(score);
+  return currentIdentity && tier === "Outlier" ? "Quasar" : tier;
+}

@@ -1,9 +1,20 @@
 export function Mark() {
   return (
     <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <path d="m18 3 13 15-13 15L5 18 18 3Z" stroke="currentColor" />
-      <path d="m18 10 7 8-7 8-7-8 7-8Z" fill="currentColor" />
-      <path d="M0 18h9m18 0h9" stroke="currentColor" />
+      <ellipse
+        cx="18"
+        cy="18"
+        rx="14"
+        ry="5"
+        transform="rotate(-24 18 18)"
+        stroke="currentColor"
+        strokeWidth="2.4"
+      />
+      <path
+        d="m18 3 3.1 10.6L18 17l-3.1-3.4L18 3Zm0 30-3.1-10.6L18 19l3.1 3.4L18 33Z"
+        fill="currentColor"
+      />
+      <circle cx="18" cy="18" r="3.1" fill="currentColor" />
     </svg>
   );
 }
@@ -75,7 +86,6 @@ export default function Planet({ small = false }: { small?: boolean }) {
       <div className="planet-coordinate">
         <span>DESTINATION / 02</span>
         <strong>MARS</strong>
-        <span>THE NEXT HORIZON</span>
       </div>
     </div>
   );

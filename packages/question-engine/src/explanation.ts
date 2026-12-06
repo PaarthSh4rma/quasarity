@@ -50,5 +50,31 @@ export function answerExplanation(question: Question, answer: Entity): string {
         return `${base} raised to power ${p.exponent} is ${value}.`;
     }
   }
+  if (question.sourceIds?.[0]?.startsWith("supernova:")) {
+    if (t === "astronomy.satellite-family")
+      return question.parameters?.part === "galilean"
+        ? `${answer.name} is one of Jupiter's four Galilean moons.`
+        : `${answer.name} is one of the five major Uranian moons on NASA's list.`;
+    if (t === "astronomy.dwarf-planet")
+      return `NASA lists ${answer.name} as one of the Solar System's five dwarf planets.`;
+    if (t === "astronomy.apollo-mission")
+      return `${answer.name} reached the lunar surface with astronauts aboard.`;
+    if (t === "astronomy.apollo-astronaut")
+      return `${answer.name} walked on the Moon during the Apollo program.`;
+    if (t === "astronomy.shuttle-orbiter")
+      return `${answer.name} was an orbital Space Shuttle vehicle. Test orbiter Enterprise never flew in space.`;
+    if (t === "astronomy.mars-landing")
+      return `NASA's landing record includes ${answer.name} among its successful Mars missions through 2021.`;
+    if (t === "literature.first-folio-genre")
+      return `The First Folio catalogues ${answer.name} in its ${question.parameters?.part} section.`.replace(
+        "history section",
+        "histories section",
+      );
+    if (t === "literature.first-folio-debut")
+      return `The 1623 First Folio was the first printed edition of ${answer.name}.`;
+    if (t === "technology.protocol-status")
+      return `RFC 9110 defines ${answer.name} in section ${question.parameters?.part === "http-success" ? "15.3" : "15.4"}.`;
+    return `${question.source.title} records ${answer.name} in the set covered by this question.`;
+  }
   return answer.description;
 }

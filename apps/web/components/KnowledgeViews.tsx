@@ -1,13 +1,19 @@
 import { useState, type Ref } from "react";
 import type { Player } from "../lib/storage";
 import { freshPlayer } from "../lib/storage";
-import { totalScore, type Mission } from "@outlier/game-engine";
+import {
+  totalScore,
+  missionLabel,
+  missionMaxScore,
+  isObservatory,
+  type Mission,
+} from "@outlier/game-engine";
 import { QUESTIONS, questionById } from "@outlier/question-engine";
 import {
   DESTINATIONS,
   destination,
   rarityScore,
-  rarityTier,
+  rarityTierLabel,
   hasRarityEstimate,
 } from "@outlier/scoring-engine";
 import { date, number } from "../lib/format";
@@ -126,7 +132,10 @@ export function CodexView({ player, heading, go, hasFlight }: Base & Nav) {
               <p>{a.description}</p>
               <span className="rarity-label">
                 {hasRarityEstimate(a, a.question.answers)
-                  ? rarityTier(rarityScore(a, a.question.answers))
+                  ? rarityTierLabel(
+                      rarityScore(a, a.question.answers),
+                      player.discoveries[a.id].contentVersion === "content-3",
+                    )
                   : "Unranked"}{" "}
                 <small>ESTIMATED</small>
               </span>
@@ -211,14 +220,17 @@ export function HistoryView({
               onClick={() => onReport(m)}
             >
               <span>
-                <strong>{destination(totalScore(m)).name}</strong>
+                <strong>
+                  {isObservatory(m)
+                    ? "Observatory"
+                    : destination(totalScore(m)).name}
+                </strong>
                 <small>
-                  {date(m.startedAt)} ·{" "}
-                  {m.mode === "practice" ? "Untimed" : "25 sec / round"}
+                  {date(m.startedAt)} · {missionLabel(m)}
                 </small>
               </span>
               <strong>
-                {totalScore(m)} <small>/ 700</small> ↗
+                {totalScore(m)} <small>/ {missionMaxScore(m)}</small> ↗
               </strong>
             </button>
           ))}
@@ -345,7 +357,7 @@ export function SettingsView({
           )}
         </div>
         <p className="fine-print">
-          Content snapshot: content-2 · Estimated rarity: editorial-1
+          Content snapshot: content-3 · Estimated rarity: editorial-1
           <br />
           Audio is off. Data import, installation and offline startup are not
           yet available.

@@ -3,6 +3,8 @@ import type { Ref, FormEvent, Dispatch, SetStateAction } from "react";
 import type { Question } from "@outlier/knowledge-schema";
 import {
   roundToken,
+  missionMaxScore,
+  isObservatory,
   type Event,
   type Mission,
   type RoundResult,
@@ -11,7 +13,7 @@ import {
   DESTINATIONS,
   progress,
   rarityScore,
-  rarityTier,
+  rarityTierLabel,
   hasRarityEstimate,
 } from "@outlier/scoring-engine";
 import { number } from "../lib/format";
@@ -49,6 +51,7 @@ export default function MissionConsole({
   setAnswer,
   setNotice,
 }: Props) {
+  const practice = isObservatory(mission);
   const matchedAnswer = current.answers.find((a) => a.id === latest?.entityId);
   return (
     <section className="mission-page">
@@ -58,7 +61,9 @@ export default function MissionConsole({
         </button>
         <span>
           {mission.mode === "practice"
-            ? "UNTIMED EXPLORATION"
+            ? mission.contentVersion === "content-3"
+              ? "OBSERVATORY PRACTICE"
+              : "UNTIMED EXPLORATION"
             : "FREE EXPLORATION"}{" "}
           / FLIGHT {mission.id.slice(0, 8).toUpperCase()}
         </span>
@@ -86,8 +91,8 @@ export default function MissionConsole({
               <span>{mission.duration ? "SECONDS EACH" : "NO TIMER"}</span>
             </div>
             <div>
-              <strong>700</strong>
-              <span>MAX PROPULSION</span>
+              <strong>{missionMaxScore(mission)}</strong>
+              <span>{practice ? "MAX PRACTICE POINTS" : "MAX PROPULSION"}</span>
             </div>
           </div>
           <button
@@ -98,8 +103,9 @@ export default function MissionConsole({
             Begin expedition <span>↗</span>
           </button>
           <p className="fine-print">
-            Rarity is estimated. Pass any question. There’s always another
-            expedition.
+            {practice
+              ? "Every correct answer earns 60 practice points. Pass any question."
+              : "Rarity is estimated. Pass any question. There’s always another expedition."}
           </p>
         </div>
       ) : (
@@ -230,10 +236,15 @@ export default function MissionConsole({
                             a.id === latest.entityId &&
                             hasRarityEstimate(a, current.answers),
                         )
-                          ? rarityTier(latest.score)
+                          ? rarityTierLabel(
+                              latest.score,
+                              mission.contentVersion === "content-3",
+                            )
                           : "Unranked"}{" "}
                         <span>
-                          ESTIMATED RARITY
+                          {current.rarity?.eligible === false
+                            ? "PRACTICE POINTS"
+                            : "ESTIMATED RARITY"}
                           {latest.method === "fuzzy"
                             ? " · SPELLING CORRECTED"
                             : ""}
@@ -244,10 +255,16 @@ export default function MissionConsole({
                       matchedAnswer &&
                       !hasRarityEstimate(matchedAnswer, current.answers) && (
                         <p className="fine-print">
-                          No differentiated rarity estimate is available; this
-                          answer receives the neutral 60-point score.
+                          {practice
+                            ? "Every correct Observatory answer earns 60 practice points."
+                            : "This answer earns a neutral 60 points because its rarity is uncertain."}
                         </p>
                       )}
+                    {latest.verdict === "valid" && current.rarity?.eligible && (
+                      <p className="fine-print">
+                        {current.rarity.reason} Editorial estimate.
+                      </p>
+                    )}
                     <details>
                       <summary>
                         Explore all {current.answers.length} valid answers
@@ -320,7 +337,7 @@ export default function MissionConsole({
                 <span>TOTAL PROPULSION</span>
                 <strong>
                   {score}
-                  <small>/ 700</small>
+                  <small>/ {missionMaxScore(mission)}</small>
                 </strong>
               </div>
               <div className="mini-route">

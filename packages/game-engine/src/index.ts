@@ -8,9 +8,10 @@ import { validateAnswer } from "@outlier/answer-validator";
 import { rarityScore } from "@outlier/scoring-engine";
 import {
   questionById,
-  composeExpedition,
+  composeSupernova,
   BUNDLE,
-  knownEntityIds,
+  answerContext,
+  IGNITION_BUNDLE,
 } from "@outlier/question-engine";
 export const ResultSchema = z.object({
   questionId: z.string(),
@@ -52,8 +53,9 @@ export function createMission(
   at: number,
   untimed = false,
   exposed: string[] = [],
+  mode: Mission["mode"] = untimed ? "practice" : "explore",
 ): Mission {
-  const selection = composeExpedition(seed, exposed);
+  const selection = composeSupernova(seed, exposed, mode);
   return {
     contentChecksum: BUNDLE.checksum,
     compositionVersion: selection.compositionVersion,
@@ -64,8 +66,8 @@ export function createMission(
     contentVersion: CONTENT_VERSION,
     scoringVersion: SCORING_VERSION,
     phase: "briefing",
-    mode: untimed ? "practice" : "explore",
-    duration: untimed ? null : 25,
+    mode,
+    duration: untimed || mode === "practice" ? null : 25,
     questionIds: selection.questionIds,
     index: 0,
     deadline: null,
@@ -105,7 +107,7 @@ export function transition(m: Mission, event: Event): Mission {
   const q = questionById(m.questionIds[m.index], m.contentVersion);
   const v =
     event.type === "submit" && !expired
-      ? validateAnswer(event.answer, q, { knownEntityIds })
+      ? validateAnswer(event.answer, q, answerContext(m.contentVersion))
       : null;
   // Ambiguity is retryable and never awards points or consumes the round.
   if (v?.verdict === "ambiguous") return m;
@@ -135,17 +137,30 @@ export function parseMission(value: unknown): Mission {
   const unique = new Set(m.questionIds);
   if (unique.size !== 7) throw new Error("Repeated questions");
   m.questionIds.forEach((id) => questionById(id, m.contentVersion));
-  if (
-    m.contentVersion === CONTENT_VERSION &&
-    m.contentChecksum !== BUNDLE.checksum
-  )
+  const pinned =
+    m.contentVersion === "content-2"
+      ? IGNITION_BUNDLE
+      : m.contentVersion === CONTENT_VERSION
+        ? BUNDLE
+        : null;
+  if (pinned && m.contentChecksum !== pinned.checksum)
     throw new Error("Mission content checksum mismatch");
   if (
-    m.contentVersion === CONTENT_VERSION &&
-    (m.compositionVersion !== "composition-2" ||
-      m.rulesetVersion !== "knowledge-2")
+    pinned &&
+    (m.compositionVersion !== pinned.compositionVersion ||
+      m.rulesetVersion !== pinned.rulesetVersion ||
+      m.scoringVersion !== pinned.scoringVersion)
   )
     throw new Error("Unknown mission rules");
+  if (
+    m.contentVersion === CONTENT_VERSION &&
+    m.questionIds.some(
+      (id) =>
+        questionById(id, m.contentVersion).rarity?.eligible !==
+        (m.mode === "explore"),
+    )
+  )
+    throw new Error("Mission question does not match mode eligibility");
   const expected =
     m.phase === "complete" ? 7 : m.phase === "reveal" ? m.index + 1 : m.index;
   if (
@@ -162,7 +177,7 @@ export function parseMission(value: unknown): Mission {
     if (r.questionId !== q.id) throw new Error("Mismatched result");
     const entity = q.answers.find((a) => a.id === r.entityId);
     if (r.verdict === "valid") {
-      const v = validateAnswer(r.answer, q, { knownEntityIds });
+      const v = validateAnswer(r.answer, q, answerContext(m.contentVersion));
       if (
         !entity ||
         v.entityId !== entity.id ||
@@ -173,4 +188,18 @@ export function parseMission(value: unknown): Mission {
       throw new Error("Invalid zero-score result");
   }
   return m;
+}
+
+export function isObservatory(mission: Mission) {
+  return mission.contentVersion === "content-3" && mission.mode === "practice";
+}
+
+export function missionMaxScore(mission: Mission) {
+  return isObservatory(mission) ? 420 : 700;
+}
+
+export function missionLabel(mission: Mission) {
+  if (isObservatory(mission)) return "Observatory practice";
+  if (mission.mode === "practice") return "Untimed practice";
+  return mission.duration === null ? "Untimed expedition" : "25-second rounds";
 }

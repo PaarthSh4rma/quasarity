@@ -1,0 +1,643 @@
+{
+  "version": "supernova-facts-1",
+  "checked": "2026-12-06",
+  "sets": [
+    {
+      "family": "astronomy.satellite-family",
+      "part": "galilean",
+      "category": "Astronomy",
+      "prompt": "Name one of Jupiter’s four Galilean moons.",
+      "reference": {
+        "url": "https://science.nasa.gov/jupiter/jupiter-moons/",
+        "title": "NASA · Jupiter moons"
+      },
+      "basis": "Europa gets a recognition cue from its ocean and namesake spacecraft. Callisto has no equivalent cue in this prompt.",
+      "groups": [
+        [
+          "Europa"
+        ],
+        [
+          "Io",
+          "Ganymede"
+        ],
+        [
+          "Callisto"
+        ]
+      ]
+    },
+    {
+      "family": "astronomy.satellite-family",
+      "part": "uranus-major",
+      "category": "Astronomy",
+      "prompt": "Name one of the five major moons of Uranus listed by NASA.",
+      "reference": {
+        "url": "https://science.nasa.gov/uranus/moons/",
+        "title": "NASA · Uranus moons"
+      },
+      "basis": "Titania and Oberon are likely recall anchors for readers who know the Shakespeare characters. The mid-tier and Umbriel placements need playtesting.",
+      "groups": [
+        [
+          "Titania",
+          "Oberon"
+        ],
+        [
+          "Ariel",
+          "Miranda"
+        ],
+        [
+          "Umbriel"
+        ]
+      ]
+    },
+    {
+      "family": "astronomy.dwarf-planet",
+      "part": "recognized",
+      "category": "Astronomy",
+      "prompt": "Name one of the five dwarf planets listed in NASA’s Solar System overview.",
+      "reference": {
+        "url": "https://science.nasa.gov/solar-system/planets/",
+        "title": "NASA · Solar System planets"
+      },
+      "basis": "Pluto has a strong historical recognition cue. Haumea and Makemake lack Pluto’s former planet status and Ceres’s asteroid-belt cue.",
+      "groups": [
+        [
+          "Pluto"
+        ],
+        [
+          "Ceres",
+          "Eris"
+        ],
+        [
+          "Haumea",
+          "Makemake"
+        ]
+      ]
+    },
+    {
+      "family": "astronomy.apollo-mission",
+      "part": "landed",
+      "category": "Astronomy",
+      "prompt": "Name an Apollo mission that landed astronauts on the Moon.",
+      "reference": {
+        "url": "https://www.nasa.gov/the-apollo-program/",
+        "title": "NASA · Apollo program"
+      },
+      "basis": "The first landing is the strongest cue. The final landing and the first rover mission are useful secondary anchors. Intermediate placements are editorial.",
+      "groups": [
+        [
+          "Apollo 11|Apollo XI"
+        ],
+        [
+          "Apollo 15|Apollo XV",
+          "Apollo 17|Apollo XVII"
+        ],
+        [
+          "Apollo 12|Apollo XII",
+          "Apollo 14|Apollo XIV",
+          "Apollo 16|Apollo XVI"
+        ]
+      ]
+    },
+    {
+      "family": "astronomy.apollo-astronaut",
+      "part": "moonwalk",
+      "category": "Astronomy",
+      "prompt": "Name an Apollo astronaut who walked on the Moon.",
+      "reference": {
+        "url": "https://www.nasa.gov/the-apollo-program/",
+        "title": "NASA · Apollo program"
+      },
+      "basis": "Apollo 11’s surface crew has the strongest first-landing cue. Subsequent flight familiarity is an English-language editorial judgment.",
+      "groups": [
+        [
+          "Neil Armstrong|Armstrong",
+          "Buzz Aldrin|Aldrin"
+        ],
+        [
+          "Pete Conrad|Charles Conrad|Conrad",
+          "Alan Shepard|Shepard",
+          "David Scott|Dave Scott",
+          "John Young",
+          "Gene Cernan|Eugene Cernan|Cernan",
+          "Harrison Schmitt|Schmitt"
+        ],
+        [
+          "Alan Bean",
+          "Edgar Mitchell",
+          "James Irwin|Jim Irwin",
+          "Charles Duke|Charlie Duke"
+        ]
+      ]
+    },
+    {
+      "family": "astronomy.shuttle-orbiter",
+      "part": "orbital",
+      "category": "Astronomy",
+      "prompt": "Name a NASA Space Shuttle orbiter that flew in space.",
+      "reference": {
+        "url": "https://www.nasa.gov/space-shuttle-recordation/orbiter-vehicle/",
+        "title": "NASA · Orbiter vehicles"
+      },
+      "basis": "Columbia’s first flight and Challenger’s prominence in shuttle history are expected to make them more readily recalled. Atlantis is the editorial low-salience anchor.",
+      "groups": [
+        [
+          "Columbia",
+          "Challenger"
+        ],
+        [
+          "Discovery",
+          "Endeavour|Endeavor"
+        ],
+        [
+          "Atlantis"
+        ]
+      ]
+    },
+    {
+      "family": "astronomy.mars-landing",
+      "part": "nasa-through-2021",
+      "category": "Astronomy",
+      "prompt": "Name a NASA mission that successfully landed on Mars through 2021.",
+      "reference": {
+        "url": "https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/how-we-land-on-mars/",
+        "title": "NASA · Mars landing sites"
+      },
+      "basis": "Recent Mars rover names and the first Viking lander offer accessible anchors. The second Viking lander and stationary missions give less obvious options.",
+      "groups": [
+        [
+          "Perseverance|Mars 2020",
+          "Curiosity|Mars Science Laboratory",
+          "Viking 1|Viking I"
+        ],
+        [
+          "Mars Pathfinder|Pathfinder|Sojourner",
+          "Spirit|MER-A",
+          "Opportunity|MER-B"
+        ],
+        [
+          "Viking 2|Viking II",
+          "Phoenix",
+          "InSight"
+        ]
+      ]
+    },
+    {
+      "family": "literature.first-folio-genre",
+      "part": "comedy",
+      "category": "Literature",
+      "prompt": "Name a play listed as a comedy in Shakespeare’s 1623 First Folio.",
+      "reference": {
+        "url": "https://www.shakespeare.org.uk/explore-shakespeare/shakespedia/shakespeares-works/shakespeares-first-folio/",
+        "title": "Shakespeare Birthplace Trust · First Folio"
+      },
+      "basis": "Frequently staged and adapted comedies offer accessible answers. Less familiar Folio titles are deliberate editorial anchors, pending reader feedback.",
+      "groups": [
+        [
+          "A Midsummer Night’s Dream|Midsummer Nights Dream",
+          "The Tempest|Tempest",
+          "Much Ado About Nothing",
+          "Twelfth Night|What You Will",
+          "The Merchant of Venice|Merchant of Venice"
+        ],
+        [
+          "As You Like It",
+          "The Taming of the Shrew|Taming of the Shrew",
+          "The Winter’s Tale|Winters Tale",
+          "The Comedy of Errors|Comedy of Errors",
+          "Measure for Measure"
+        ],
+        [
+          "The Two Gentlemen of Verona|Two Gentlemen of Verona",
+          "The Merry Wives of Windsor|Merry Wives of Windsor",
+          "Love’s Labour’s Lost|Loves Labours Lost",
+          "All’s Well That Ends Well|Alls Well That Ends Well"
+        ]
+      ]
+    },
+    {
+      "family": "literature.first-folio-genre",
+      "part": "history",
+      "category": "Literature",
+      "prompt": "Name a play listed as a history in Shakespeare’s 1623 First Folio.",
+      "reference": {
+        "url": "https://www.shakespeare.org.uk/explore-shakespeare/shakespedia/shakespeares-works/shakespeares-first-folio/",
+        "title": "Shakespeare Birthplace Trust · First Folio"
+      },
+      "basis": "Richard III and Henry V have accessible title cues from familiar adaptations. The early history sequence and King John offer more specialist options.",
+      "groups": [
+        [
+          "Richard III",
+          "Henry V"
+        ],
+        [
+          "Richard II",
+          "Henry IV Part 1|1 Henry IV",
+          "Henry IV Part 2|2 Henry IV",
+          "Henry VIII"
+        ],
+        [
+          "King John",
+          "Henry VI Part 1|1 Henry VI",
+          "Henry VI Part 2|2 Henry VI",
+          "Henry VI Part 3|3 Henry VI"
+        ]
+      ]
+    },
+    {
+      "family": "literature.first-folio-genre",
+      "part": "tragedy",
+      "category": "Literature",
+      "prompt": "Name a play listed as a tragedy in Shakespeare’s 1623 First Folio, excluding the separately inserted Troilus and Cressida.",
+      "reference": {
+        "url": "https://www.shakespeare.org.uk/explore-shakespeare/shakespedia/shakespeares-works/shakespeares-first-folio/",
+        "title": "Shakespeare Birthplace Trust · First Folio"
+      },
+      "basis": "Widely adapted tragedies give accessible anchors. The specialist titles and the Folio’s placement of Cymbeline broaden the strategy.",
+      "groups": [
+        [
+          "Hamlet",
+          "Macbeth",
+          "Romeo and Juliet",
+          "Othello",
+          "King Lear"
+        ],
+        [
+          "Julius Caesar",
+          "Antony and Cleopatra",
+          "Titus Andronicus"
+        ],
+        [
+          "Coriolanus",
+          "Timon of Athens",
+          "Cymbeline"
+        ]
+      ]
+    },
+    {
+      "family": "literature.first-folio-debut",
+      "part": "previously-unpublished",
+      "category": "Literature",
+      "prompt": "Name a Shakespeare play first printed in the 1623 First Folio.",
+      "reference": {
+        "url": "https://www.folger.edu/explore/shakespeare-in-print/first-folio/",
+        "title": "Folger Shakespeare Library · First Folio"
+      },
+      "basis": "Macbeth and The Tempest offer recognizable titles despite the harder publication predicate. The Comedy of Errors is a familiar comedy title, but its First Folio print debut is a more specialized recall cue.",
+      "groups": [
+        [
+          "Macbeth",
+          "The Tempest|Tempest",
+          "Julius Caesar",
+          "Twelfth Night|What You Will"
+        ],
+        [
+          "Antony and Cleopatra",
+          "As You Like It",
+          "The Taming of the Shrew|Taming of the Shrew",
+          "The Winter’s Tale|Winters Tale",
+          "Measure for Measure"
+        ],
+        [
+          "All’s Well That Ends Well",
+          "Coriolanus",
+          "Cymbeline",
+          "Henry VI Part 1|1 Henry VI",
+          "Henry VIII",
+          "King John",
+          "Timon of Athens",
+          "The Two Gentlemen of Verona|Two Gentlemen of Verona",
+          "The Comedy of Errors|Comedy of Errors"
+        ]
+      ]
+    },
+    {
+      "family": "history.organisation-founders",
+      "part": "nato-1949",
+      "category": "History",
+      "prompt": "Name a country that signed the North Atlantic Treaty in 1949 as a founding NATO member.",
+      "reference": {
+        "url": "https://www.nato.int/en/about-us/organization/founding-treaty",
+        "title": "NATO · Founding treaty"
+      },
+      "basis": "The US, UK and France have strong public association with the alliance. Smaller signatories are less obvious in this specific founding cohort.",
+      "groups": [
+        [
+          "United States|USA|US|United States of America",
+          "United Kingdom|UK|Britain",
+          "France",
+          "Canada"
+        ],
+        [
+          "Italy",
+          "Belgium",
+          "Netherlands|The Netherlands",
+          "Denmark",
+          "Norway"
+        ],
+        [
+          "Iceland",
+          "Luxembourg",
+          "Portugal"
+        ]
+      ]
+    },
+    {
+      "family": "history.institution-leadership",
+      "part": "un-1946-2016",
+      "category": "History",
+      "prompt": "Name a UN Secretary-General who took office before 2017.",
+      "reference": {
+        "url": "https://www.un.org/sg/en/content/former-secretaries-general",
+        "title": "United Nations · Former Secretaries-General"
+      },
+      "basis": "Annan and Ban have more recent public profiles among the eligible names. Earlier officeholders give a different recall route.",
+      "groups": [
+        [
+          "Kofi Annan",
+          "Ban Ki-moon|Ban Ki Moon"
+        ],
+        [
+          "Dag Hammarskjöld|Hammarskjold",
+          "Boutros Boutros-Ghali|Boutros Ghali",
+          "U Thant"
+        ],
+        [
+          "Trygve Lie",
+          "Kurt Waldheim",
+          "Javier Pérez de Cuéllar|Perez de Cuellar"
+        ]
+      ]
+    },
+    {
+      "family": "technology.protocol-status",
+      "part": "http-success",
+      "category": "Technology",
+      "prompt": "Name a successful HTTP status code defined in RFC 9110 section 15.3.",
+      "reference": {
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3",
+        "title": "RFC Editor · HTTP Semantics"
+      },
+      "basis": "200 and the common create/no-content responses are encountered early in web development. Codes for transforming proxies and resetting a view are more specialist.",
+      "groups": [
+        [
+          "200|OK",
+          "201|Created",
+          "204|No Content"
+        ],
+        [
+          "202|Accepted",
+          "206|Partial Content"
+        ],
+        [
+          "203|Non Authoritative Information",
+          "205|Reset Content"
+        ]
+      ]
+    },
+    {
+      "family": "technology.protocol-status",
+      "part": "http-redirect",
+      "category": "Technology",
+      "prompt": "Name an HTTP redirection status code defined in RFC 9110 section 15.4, excluding the deprecated 305 and unused 306.",
+      "reference": {
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4",
+        "title": "RFC Editor · HTTP Semantics"
+      },
+      "basis": "301 and 302 are familiar redirect examples. Less commonly taught signaling such as 300 and 303 provides alternatives.",
+      "groups": [
+        [
+          "301|Moved Permanently",
+          "302|Found"
+        ],
+        [
+          "304|Not Modified",
+          "307|Temporary Redirect",
+          "308|Permanent Redirect"
+        ],
+        [
+          "300|Multiple Choices",
+          "303|See Other"
+        ]
+      ]
+    },
+    {
+      "family": "football.world-cup-champions",
+      "part": "men-through-2022",
+      "category": "Football",
+      "prompt": "Name a men’s FIFA World Cup champion from 1930 through 2022.",
+      "reference": {
+        "url": "https://www.fifa.com/en/tournaments/mens/worldcup/articles/teams-most-wins-titles-trophies",
+        "title": "FIFA · World Cup titles"
+      },
+      "basis": "Brazil, Germany and Italy have multiple titles and strong tournament cues. Uruguay’s last victory is outside the modern tournament era.",
+      "groups": [
+        [
+          "Brazil",
+          "Germany|West Germany",
+          "Italy",
+          "Argentina"
+        ],
+        [
+          "France",
+          "Spain",
+          "England"
+        ],
+        [
+          "Uruguay"
+        ]
+      ]
+    },
+    {
+      "family": "football.world-cup-champions",
+      "part": "women-through-2023",
+      "category": "Football",
+      "prompt": "Name a women’s FIFA World Cup champion from 1991 through 2023.",
+      "reference": {
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams",
+        "title": "FIFA · Women’s World Cup winners"
+      },
+      "basis": "The United States and Germany offer repeat-winner anchors. Norway’s single title occurred earlier than the other single-title answers.",
+      "groups": [
+        [
+          "United States|USA|US",
+          "Germany"
+        ],
+        [
+          "Japan",
+          "Spain"
+        ],
+        [
+          "Norway"
+        ]
+      ]
+    },
+    {
+      "family": "cricket.odi-finalists",
+      "part": "champions-through-2023",
+      "category": "Cricket",
+      "prompt": "Name a team that won the ICC Men’s Cricket World Cup from 1975 through 2023.",
+      "reference": {
+        "url": "https://images.icc-cricket.com/image/upload/prd/qwvclbu3fdykkryklhou.pdf",
+        "title": "ICC · 2023 tournament review"
+      },
+      "basis": "Australia and India provide recent repeated-win cues. Sri Lanka’s one title was in 1996, making it an editorial low-salience anchor in this cohort.",
+      "groups": [
+        [
+          "Australia",
+          "India"
+        ],
+        [
+          "England",
+          "Pakistan",
+          "West Indies|Windies"
+        ],
+        [
+          "Sri Lanka"
+        ]
+      ]
+    },
+    {
+      "family": "cricket.odi-venues",
+      "part": "final-cities-through-2023",
+      "category": "Cricket",
+      "prompt": "Name a city that staged an ICC Men’s Cricket World Cup final from 1975 through 2023.",
+      "reference": {
+        "url": "https://images.icc-cricket.com/image/upload/prd/qwvclbu3fdykkryklhou.pdf",
+        "title": "ICC · 2023 tournament review"
+      },
+      "basis": "London and Melbourne recur in the record. Bridgetown and Lahore hosted once in earlier editions and give less obvious venue choices.",
+      "groups": [
+        [
+          "London",
+          "Melbourne",
+          "Ahmedabad"
+        ],
+        [
+          "Kolkata|Calcutta",
+          "Mumbai|Bombay",
+          "Johannesburg"
+        ],
+        [
+          "Lahore",
+          "Bridgetown"
+        ]
+      ]
+    },
+    {
+      "family": "cinema.oscar-best-picture",
+      "part": "ceremonies-1990s",
+      "category": "Cinema",
+      "prompt": "Name a film that won Best Picture at an Academy Awards ceremony from 1990 through 1999.",
+      "reference": {
+        "url": "https://awardsdatabase.oscars.org/?lang=en",
+        "title": "Academy · Awards database"
+      },
+      "basis": "Titanic and Forrest Gump offer accessible blockbuster anchors. Low-salience placements favor titles with fewer obvious decade-wide recall cues.",
+      "groups": [
+        [
+          "Titanic",
+          "Forrest Gump",
+          "Schindler’s List|Schindlers List"
+        ],
+        [
+          "The Silence of the Lambs|Silence of the Lambs",
+          "Braveheart",
+          "Dances with Wolves",
+          "Unforgiven"
+        ],
+        [
+          "Driving Miss Daisy",
+          "The English Patient|English Patient",
+          "Shakespeare in Love"
+        ]
+      ]
+    },
+    {
+      "family": "cinema.oscar-best-picture",
+      "part": "ceremonies-2000s",
+      "category": "Cinema",
+      "prompt": "Name a film that won Best Picture at an Academy Awards ceremony from 2000 through 2009.",
+      "reference": {
+        "url": "https://awardsdatabase.oscars.org/?lang=en",
+        "title": "Academy · Awards database"
+      },
+      "basis": "The Lord of the Rings finale and Gladiator are blockbuster anchors. The higher-salience placement of particular dramas remains an English-language hypothesis.",
+      "groups": [
+        [
+          "Gladiator",
+          "The Lord of the Rings: The Return of the King|Return of the King|The Return of the King"
+        ],
+        [
+          "A Beautiful Mind",
+          "The Departed|Departed",
+          "No Country for Old Men",
+          "Slumdog Millionaire"
+        ],
+        [
+          "American Beauty",
+          "Chicago",
+          "Million Dollar Baby",
+          "Crash"
+        ]
+      ]
+    },
+    {
+      "family": "cinema.oscar-best-picture",
+      "part": "ceremonies-2010s",
+      "category": "Cinema",
+      "prompt": "Name a film that won Best Picture at an Academy Awards ceremony from 2010 through 2019.",
+      "reference": {
+        "url": "https://awardsdatabase.oscars.org/?lang=en",
+        "title": "Academy · Awards database"
+      },
+      "basis": "Moonlight’s unusual awards ceremony and Green Book’s recency anchor the set. The exact order of less obvious films is an editorial hypothesis.",
+      "groups": [
+        [
+          "Moonlight",
+          "Green Book"
+        ],
+        [
+          "The King’s Speech|Kings Speech",
+          "12 Years a Slave",
+          "Birdman|Birdman or The Unexpected Virtue of Ignorance",
+          "Spotlight",
+          "The Shape of Water|Shape of Water"
+        ],
+        [
+          "The Hurt Locker|Hurt Locker",
+          "The Artist|Artist",
+          "Argo"
+        ]
+      ]
+    },
+    {
+      "family": "cinema.oscar-animated",
+      "part": "ceremonies-2002-2011",
+      "category": "Cinema",
+      "prompt": "Name a film that won Animated Feature Film at an Academy Awards ceremony from 2002 through 2011.",
+      "reference": {
+        "url": "https://awardsdatabase.oscars.org/?lang=en",
+        "title": "Academy · Awards database"
+      },
+      "basis": "Shrek and Finding Nemo offer accessible blockbuster anchors. Early non-Pixar winners provide less obvious recall routes.",
+      "groups": [
+        [
+          "Shrek",
+          "Finding Nemo",
+          "Up",
+          "Toy Story 3"
+        ],
+        [
+          "Spirited Away",
+          "The Incredibles|Incredibles",
+          "WALL-E|WALL E|WALLE",
+          "Ratatouille"
+        ],
+        [
+          "Happy Feet",
+          "Wallace & Gromit: The Curse of the Were-Rabbit|The Curse of the Were-Rabbit|Wallace and Gromit The Curse of the Were Rabbit"
+        ]
+      ]
+    }
+  ]
+}

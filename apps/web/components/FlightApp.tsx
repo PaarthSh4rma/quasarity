@@ -5,13 +5,15 @@ import {
   createMission,
   roundToken,
   totalScore,
+  missionMaxScore,
+  missionLabel,
+  isObservatory,
   transition,
   type Event,
   type Mission,
 } from "@outlier/game-engine";
-import { knownEntityIds, questionById } from "@outlier/question-engine";
+import { answerContext, questionById } from "@outlier/question-engine";
 import { validateAnswer } from "@outlier/answer-validator";
-import { destination } from "@outlier/scoring-engine";
 import {
   freshPlayer,
   loadPlayer,
@@ -156,7 +158,7 @@ export default function FlightApp() {
     setPlayer(next);
     if (!(await commit(next))) setPlayer(p);
   }
-  async function launch() {
+  async function launch(mode: Mission["mode"] = "explore") {
     const p = playerRef.current;
     if (!p) return;
     const m = createMission(
@@ -164,6 +166,7 @@ export default function FlightApp() {
       Date.now(),
       p.settings.untimed,
       p.exposed,
+      mode,
     );
     if (await commit({ ...p, mission: m })) {
       setScreen("mission");
@@ -180,7 +183,7 @@ export default function FlightApp() {
       mission.questionIds[mission.index],
       mission.contentVersion,
     );
-    const v = validateAnswer(answer, q, { knownEntityIds });
+    const v = validateAnswer(answer, q, answerContext(mission.contentVersion));
     if (mission.deadline === null || Date.now() < mission.deadline) {
       if (!answer.trim()) {
         setNotice("Enter an answer or pass this question.");
@@ -213,12 +216,12 @@ export default function FlightApp() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "outlier-flight-data.json";
+    a.download = "quasarity-flight-data.json";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function copyReport(m: Mission) {
-    const text = `OUTLIER · ${totalScore(m)}/700 · ${m.results.filter((r) => r.verdict === "valid").length}/7 discoveries · ${destination(totalScore(m)).name}. ${m.mode === "practice" ? "Untimed practice" : "25-second rounds"}. Estimated rarity · local unverified score.`;
+    const text = `QUASARITY · ${totalScore(m)}/${missionMaxScore(m)} · ${m.results.filter((r) => r.verdict === "valid").length}/7 discoveries · ${missionLabel(m)}. ${isObservatory(m) ? "Practice points" : "Estimated rarity"} · local unverified score.`;
     setShare(text);
     try {
       await navigator.clipboard.writeText(text);
@@ -258,10 +261,10 @@ export default function FlightApp() {
             e.preventDefault();
             go("home");
           }}
-          aria-label="OUTLIER Launch Control"
+          aria-label="QUASARITY Launch Control"
         >
           <Mark />
-          <span>OUTLIER</span>
+          <span>QUASARITY</span>
         </a>
         <nav aria-label="Flight navigation">
           {(
@@ -327,7 +330,7 @@ export default function FlightApp() {
                 onClick={() => {
                   if (
                     confirm(
-                      "Erase saved OUTLIER data on this device and start fresh?",
+                      "Erase saved QUASARITY data on this device and start fresh?",
                     )
                   )
                     void commit(freshPlayer(), true).then((ok) => {
@@ -360,7 +363,8 @@ export default function FlightApp() {
             player={player}
             hasFlight={!!hasFlight}
             disabled={disabled}
-            launch={launch}
+            launch={() => launch()}
+            practice={() => launch("practice")}
             go={go}
             updateSettings={updateSettings}
             discoveredCount={discoveryCount}
@@ -373,7 +377,11 @@ export default function FlightApp() {
             <h1 ref={heading} tabIndex={-1}>
               Your next horizon.
             </h1>
-            <button className="primary" onClick={launch} disabled={disabled}>
+            <button
+              className="primary"
+              onClick={() => launch()}
+              disabled={disabled}
+            >
               Launch expedition ↗
             </button>
           </section>
@@ -407,7 +415,7 @@ export default function FlightApp() {
             heading={heading}
             disabled={disabled}
             hasFlight={!!hasFlight}
-            launch={launch}
+            launch={() => launch()}
             go={go}
             copyReport={copyReport}
             share={share}

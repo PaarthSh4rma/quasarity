@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { ContentVersionSchema } from "@outlier/knowledge-schema";
 import {
   MissionSchema,
   parseMission,
   totalScore,
+  isObservatory,
   type Mission,
 } from "@outlier/game-engine";
 import {
@@ -22,7 +24,7 @@ export const PlayerSchema = z.object({
       questionId: z.string(),
       at: z.number().nonnegative(),
       missionId: z.string(),
-      contentVersion: z.enum(["content-1", "content-2"]),
+      contentVersion: ContentVersionSchema,
       originalEntityId: z.string().optional(),
     }),
   ),
@@ -162,7 +164,9 @@ export function recordMission(player: Player, mission: Mission): Player {
       ),
       ...mission.results.map((r) => r.questionId),
     ].slice(-400),
-    bestScore: Math.max(player.bestScore, totalScore(mission)),
+    bestScore: isObservatory(mission)
+      ? player.bestScore
+      : Math.max(player.bestScore, totalScore(mission)),
   };
 }
 let database: Promise<IDBDatabase> | null = null;
@@ -174,7 +178,7 @@ function db() {
       r.onsuccess = () => resolve(r.result);
       r.onerror = () => reject(new Error("Device storage unavailable"));
       r.onblocked = () =>
-        reject(new Error("Close other OUTLIER tabs to open device storage"));
+        reject(new Error("Close other QUASARITY tabs to open device storage"));
     });
   return database;
 }

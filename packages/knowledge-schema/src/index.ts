@@ -1,7 +1,11 @@
 import { z } from "zod";
-export const CONTENT_VERSION = "content-2";
+export const CONTENT_VERSION = "content-3";
 export const SCORING_VERSION = "editorial-1";
-export const ContentVersionSchema = z.enum(["content-1", "content-2"]);
+export const ContentVersionSchema = z.enum([
+  "content-1",
+  "content-2",
+  "content-3",
+]);
 export type ContentVersion = z.infer<typeof ContentVersionSchema>;
 export const EntitySchema = z.object({
   id: z.string().min(1),
@@ -46,6 +50,14 @@ const QuestionFields = {
   coverage: z.string().optional(),
   reviewStatus: z.string().optional(),
   validationVersion: z.union([z.literal(1), z.literal(2)]).optional(),
+  rarity: z
+    .object({
+      eligible: z.boolean(),
+      reason: z.string(),
+      signal: z.literal("question-editorial-v1").nullable(),
+      regionalScope: z.string(),
+    })
+    .optional(),
   ambiguities: z
     .array(
       z.object({
@@ -67,11 +79,11 @@ export const QuestionRecordSchema = z.object({
 });
 export const CanonicalEntitySchema = EntitySchema.omit({ prominence: true });
 export const BundleSchema = z.object({
-  version: z.literal("content-2"),
+  version: z.enum(["content-2", "content-3"]),
   schemaVersion: z.literal(2),
   scoringVersion: z.literal(SCORING_VERSION),
-  compositionVersion: z.literal("composition-2"),
-  rulesetVersion: z.literal("knowledge-2"),
+  compositionVersion: z.enum(["composition-2", "composition-3"]),
+  rulesetVersion: z.enum(["knowledge-2", "knowledge-3"]),
   checksum: z.string().regex(/^[a-f0-9]{64}$/),
   entities: z.array(CanonicalEntitySchema),
   questions: z.array(QuestionRecordSchema).min(7),
@@ -81,6 +93,8 @@ export const BundleSchema = z.object({
       questionCount: z.number(),
       entityCount: z.number(),
       categoryCounts: z.record(z.string(), z.number()),
+      flagshipCount: z.number().optional(),
+      practiceCount: z.number().optional(),
     })
     .passthrough(),
 });

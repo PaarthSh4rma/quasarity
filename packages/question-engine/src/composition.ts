@@ -1,5 +1,10 @@
 import type { Question } from "@outlier/knowledge-schema";
-import { QUESTIONS, questionById } from "./content";
+import {
+  QUESTIONS,
+  FLAGSHIP_QUESTIONS,
+  OBSERVATORY_QUESTIONS,
+  questionById,
+} from "./content";
 import { randomFromSeed } from "./random";
 export type CompositionConstraints = {
   minimumCategories: number;
@@ -191,4 +196,25 @@ export function selectQuestions(
   configuration: Partial<CompositionConstraints> = {},
 ) {
   return composeExpedition(seed, exposed, configuration).questionIds;
+}
+
+/** New expeditions keep their mode-specific pool even after every relaxation. */
+export function composeSupernova(
+  seed: string,
+  exposed: string[],
+  mode: "explore" | "practice",
+) {
+  const pool = mode === "explore" ? FLAGSHIP_QUESTIONS : OBSERVATORY_QUESTIONS;
+  const selection = composeExpedition(
+    seed,
+    exposed,
+    {
+      recentWindow: mode === "explore" ? 14 : 28,
+      minimumCategories: 5,
+      maximumPerCategory: 2,
+      withinOverlap: 0.45,
+    },
+    pool,
+  );
+  return { ...selection, compositionVersion: "composition-3" as const };
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — SUPERNOVA
+
+- Adopt the QUASARITY identity, original quasar mark and icon, with previous saves preserved on the same origin.
+- Add 23 source-checked questions and route the 403-question inventory into a flagship rarity pool or untimed Observatory practice.
+- Retain archived scores and run the new eligibility audit, composition simulation and human review worksheet.
+
 ## 0.2.0 — IGNITION (local delivery, 2026-12-06)
 
 - Add checksum-pinned permitted country/element adapters, bounded mathematical facts, composable predicates and a fail-closed offline compiler.

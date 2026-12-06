@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "OUTLIER — Knowledge is propulsion",
+  title: "QUASARITY — The knowledge exploration game",
   description:
-    "A free reverse-trivia expedition. Find the unexpected answer. Explore beyond the familiar.",
+    "Extraordinary answers. Extraordinary distances. A seven-round knowledge expedition.",
   robots: { index: true, follow: true },
 };
 export const viewport: Viewport = {

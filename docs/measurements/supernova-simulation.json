@@ -1,0 +1,80 @@
+{
+  "measurement": {
+    "node": "v26.8.2",
+    "architecture": "arm64",
+    "platform": "darwin",
+    "conditions": "Local Node, no network, no simulated human behavior"
+  },
+  "content": {
+    "checksum": "e6e19a6bcf4528c7a28dd2f8e2d818733d46d03937c9e15d9b1de9258277a2cf",
+    "rawBytes": 1702745,
+    "gzipBytes": 119505,
+    "brotliBytes": 78508,
+    "registryInitializationMs": 58.112542000000076,
+    "validationMs": {
+      "p50": 0.006458000000066022,
+      "p95": 0.027916000000004715
+    }
+  },
+  "simulation": {
+    "count": 1000,
+    "rounds": 7000,
+    "covered": 28,
+    "categories": {
+      "Technology": 936,
+      "Astronomy": 1002,
+      "Cinema": 981,
+      "Mathematics": 322,
+      "Football": 634,
+      "Cricket": 637,
+      "Literature": 971,
+      "Science": 324,
+      "History": 870,
+      "Nature": 323
+    },
+    "templates": {
+      "technology.protocol-status": 621,
+      "astronomy.apollo-mission": 158,
+      "cinema.oscar-best-picture": 737,
+      "legacy.platonic-solids": 322,
+      "football.world-cup-champions": 634,
+      "cricket.odi-finalists": 318,
+      "literature.first-folio-genre": 773,
+      "astronomy.apollo-astronaut": 145,
+      "cricket.odi-venues": 319,
+      "cinema.oscar-animated": 244,
+      "literature.first-folio-debut": 198,
+      "legacy.si-units": 324,
+      "history.institution-leadership": 306,
+      "astronomy.satellite-family": 268,
+      "legacy.eec-founders": 284,
+      "legacy.safe-http": 315,
+      "legacy.rhino-species": 323,
+      "astronomy.mars-landing": 140,
+      "history.organisation-founders": 280,
+      "astronomy.shuttle-orbiter": 156,
+      "astronomy.dwarf-planet": 135
+    },
+    "categoryDiversity": {
+      "6": 2,
+      "7": 998
+    },
+    "flightsWithFallback": 0,
+    "relaxation": {},
+    "missed": {
+      "prior7": 0,
+      "prior14": 0,
+      "prior28": 6972,
+      "unranked": 0,
+      "similarPairs": 0
+    },
+    "syntheticScorePerFlight": {
+      "alwaysLowest": 140,
+      "alwaysHighest": 700
+    },
+    "samplingMs": {
+      "p50": 0.11741699999947741,
+      "p95": 0.32820799999990413
+    }
+  }
+}

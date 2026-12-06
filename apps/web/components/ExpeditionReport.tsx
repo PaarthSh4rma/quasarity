@@ -1,5 +1,11 @@
 import type { Ref } from "react";
-import { totalScore, type Mission } from "@outlier/game-engine";
+import {
+  totalScore,
+  missionLabel,
+  missionMaxScore,
+  isObservatory,
+  type Mission,
+} from "@outlier/game-engine";
 import { questionById } from "@outlier/question-engine";
 import { destination, rarityScore } from "@outlier/scoring-engine";
 import { date, number } from "../lib/format";
@@ -24,6 +30,7 @@ export default function ExpeditionReport({
   share,
 }: Props) {
   const points = totalScore(m);
+  const practice = isObservatory(m);
   const valid = m.results.filter((r) => r.verdict === "valid");
   const strongest = [...valid].sort((a, b) => b.score - a.score)[0];
   return (
@@ -37,13 +44,15 @@ export default function ExpeditionReport({
         </h1>
         <div className="report-score">
           <strong>{points}</strong>
-          <span>/ 700 PROPULSION</span>
+          <span>
+            / {missionMaxScore(m)} {practice ? "PRACTICE POINTS" : "PROPULSION"}
+          </span>
         </div>
       </div>
       <div className="report-metrics">
         <div>
-          <span>DESTINATION REACHED</span>
-          <strong>{destination(points).name}</strong>
+          <span>{practice ? "MODE" : "DESTINATION REACHED"}</span>
+          <strong>{practice ? "Observatory" : destination(points).name}</strong>
         </div>
         <div>
           <span>VERIFIED ANSWERS</span>
@@ -52,7 +61,9 @@ export default function ExpeditionReport({
           </strong>
         </div>
         <div>
-          <span>STRONGEST DISCOVERY</span>
+          <span>
+            {practice ? "DISCOVERY HIGHLIGHT" : "STRONGEST DISCOVERY"}
+          </span>
           <strong>
             {strongest
               ? questionById(
@@ -64,8 +75,8 @@ export default function ExpeditionReport({
         </div>
       </div>
       <p className="fine-print">
-        {m.mode === "practice" ? "Untimed practice" : "25-second rounds"} ·
-        Estimated rarity · Local, unverified score · {date(m.startedAt)}
+        {missionLabel(m)} · {practice ? "Practice points" : "Estimated rarity"}{" "}
+        · Local, unverified score · {date(m.startedAt)}
       </p>
       <div className="report-actions">
         <button

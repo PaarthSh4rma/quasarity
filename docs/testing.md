@@ -25,3 +25,7 @@ Browser verification covers the original full play/replay/recovery/export/reset/
 Tests run against the production static export with actual generated CSP/security headers at 127.0.0.1:4177. No development server or unrelated process is reused. Viewports: desktop 1280×720; Pixel 7 emulation 412×839; small mobile 320×720. V0.2 screenshots have a `v02-` prefix so original evidence remains unchanged. Mobile emulation is not Safari or real-device testing.
 
 CI runs dependency audit, lint/types/domain tests, Python tests/format, deterministic content/review drift checks, production export and Chromium cases on Node 24/Python 3.11. No new remote CI run is claimed for an unpublished local branch. Local results and actual timings are recorded in docs/delivery-v02.md and docs/measurements/.
+
+## SUPERNOVA verification
+
+Run `npm run data:build` and verify there is no drift in the generated content and review worksheets. The browser suite checks the QUASARITY identity and icon, both current modes and archive storage. Use `TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx tools/knowledge/supernova-simulate.ts` for the 1,000-flight deterministic benchmark.

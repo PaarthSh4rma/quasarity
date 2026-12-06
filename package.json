@@ -1,6 +1,6 @@
 {
-  "name": "outlier",
-  "version": "0.2.0",
+  "name": "quasarity",
+  "version": "0.2.1",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -15,8 +15,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "data:validate": "python3 tools/validation/validate.py && python3 -m tools.knowledge.cli validate",
-    "data:build": "python3 tools/ingestion/build.py && python3 -m tools.knowledge.cli build",
+    "data:validate": "python3 tools/validation/validate.py && python3 -m tools.knowledge.cli validate && python3 -m tools.knowledge.supernova validate",
+    "data:build": "python3 tools/ingestion/build.py && python3 -m tools.knowledge.cli build && python3 -m tools.knowledge.supernova build",
     "check": "npm run lint && npm run typecheck && npm test && npm run data:validate",
     "test:e2e": "playwright test",
     "format": "prettier --write apps packages tests *.ts *.mjs",

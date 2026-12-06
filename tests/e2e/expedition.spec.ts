@@ -1,15 +1,18 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import rawBundle from "../../data/generated/content-2.json" with { type: "json" };
+import currentBundle from "../../data/generated/content-3.json" with { type: "json" };
 import legacyBundle from "../../data/bundles/content-1.json" with { type: "json" };
 import { writeFileSync } from "node:fs";
 const bundle = {
-  questions: rawBundle.questions.map((q) => ({
-    ...q,
-    answers: q.answerIds.map((id) =>
-      rawBundle.entities.find((e) => e.id === id)!,
-    ),
-  })),
+  questions: [currentBundle, rawBundle].flatMap((source) =>
+    source.questions.map((q) => ({
+      ...q,
+      answers: q.answerIds.map((id) =>
+        source.entities.find((e) => e.id === id)!,
+      ),
+    })),
+  ),
 };
 
 async function home(page: Page) {
@@ -70,7 +73,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
     userAgent: navigator.userAgent,
   }));
   writeFileSync(
-    `docs/measurements/browser-${info.project.name}.json`,
+    `docs/measurements/v021-browser-${info.project.name}.json`,
     JSON.stringify(
       {
         ...timings,
@@ -94,7 +97,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await page.screenshot({
-    path: `docs/screenshots/v02-${info.project.name}-launch.png`,
+    path: `docs/screenshots/v021-${info.project.name}-launch.png`,
     fullPage: true,
   });
 });
@@ -107,7 +110,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await start(page);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/v02-${info.project.name}-gameplay.png`,
+    path: `docs/screenshots/v021-${info.project.name}-gameplay.png`,
     fullPage: true,
   });
   let score = 0;
@@ -120,7 +123,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
     if (i === 0) await page.context().setOffline(false);
     if (i === 0)
       await page.screenshot({
-        path: `docs/screenshots/v02-${info.project.name}-reveal.png`,
+        path: `docs/screenshots/v021-${info.project.name}-reveal.png`,
         fullPage: true,
       });
     await page
@@ -137,7 +140,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await expect(page.locator(".report-round")).toHaveCount(7);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/v02-${info.project.name}-report.png`,
+    path: `docs/screenshots/v021-${info.project.name}-report.png`,
     fullPage: true,
   });
   await page.getByRole("button", { name: "Share flight report" }).click();
@@ -248,7 +251,9 @@ test("settings exports valid player data and resets only after confirmation", as
   await audit(page);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export flight data" }).click();
-  expect((await download).suggestedFilename()).toBe("outlier-flight-data.json");
+  expect((await download).suggestedFilename()).toBe(
+    "quasarity-flight-data.json",
+  );
   await page
     .getByRole("button", { name: "Reset device data", exact: true })
     .click();
@@ -462,6 +467,9 @@ test("data attribution offers the licensed derivative database and source notice
   await expect(
     page.getByText("Open Database License (ODbL 1.0)", { exact: true }),
   ).toBeVisible();
+  const active = await page.request.get("/data/content-3.json");
+  expect(active.ok()).toBe(true);
+  expect((await active.json()).checksum).toBe(currentBundle.checksum);
   const response = await page.request.get("/data/content-2.json");
   expect(response.ok()).toBe(true);
   expect((await response.json()).checksum).toBe(rawBundle.checksum);
@@ -518,14 +526,14 @@ test("generated chemistry and mathematics render real explanations", async ({
     await page.getByRole("button", { name: "Resume expedition" }).click();
     await expect(page.getByLabel("YOUR ANSWER", { exact: true })).toBeVisible();
     await page.screenshot({
-      path: `docs/screenshots/v02-${info.project.name}-${category}.png`,
+      path: `docs/screenshots/v021-${info.project.name}-${category}.png`,
       fullPage: true,
     });
     await correct(page);
     if (category === "mathematics")
       await expect(page.locator(".reveal")).toContainText("with no remainder");
     await page.screenshot({
-      path: `docs/screenshots/v02-${info.project.name}-${category}-reveal.png`,
+      path: `docs/screenshots/v021-${info.project.name}-${category}-reveal.png`,
       fullPage: true,
     });
     expect(
@@ -534,4 +542,37 @@ test("generated chemistry and mathematics render real explanations", async ({
       ),
     ).toBe(true);
   }
+});
+
+test("QUASARITY launches a separate Observatory and keeps the flagship rarity pool", async ({
+  page,
+}) => {
+  await home(page);
+  await expect(page).toHaveTitle(/QUASARITY/);
+  await expect(
+    page.getByRole("link", { name: "QUASARITY Launch Control" }),
+  ).toBeVisible();
+  expect((await page.request.get("/icon.svg")).ok()).toBe(true);
+  await page.getByRole("button", { name: /Open Observatory/ }).click();
+  await page.getByRole("button", { name: "Begin expedition" }).click();
+  await expect(page.getByText(/OBSERVATORY PRACTICE/)).toBeVisible();
+  await expect(page.locator('[role="timer"]')).toHaveAttribute(
+    "aria-label",
+    "Untimed round",
+  );
+  const prompt = await page.locator("h1").textContent();
+  expect(
+    currentBundle.questions.find((question) => question.prompt === prompt)
+      ?.rarity.eligible,
+  ).toBe(false);
+  const result = await correct(page);
+  expect(result.score).toBe(60);
+  await expect(
+    page.getByText("PRACTICE POINTS", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Every correct Observatory answer earns 60 practice points.",
+    ),
+  ).toBeVisible();
 });

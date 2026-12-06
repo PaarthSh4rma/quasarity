@@ -1,6 +1,6 @@
 # Architecture
 
-OUTLIER remains a browser-first modular monolith: Next.js statically exports the React player UI over independently tested TypeScript domain packages. No account, backend, tracking or paid API is required. The original native CSS/SVG identity is preserved.
+QUASARITY remains a browser-first modular monolith: Next.js statically exports the React player UI over independently tested TypeScript domain packages. No account, backend, tracking or paid API is required. The original native CSS/SVG identity is preserved.
 
 ## Knowledge flow
 
@@ -26,3 +26,9 @@ Content-1 is immutable. Player schema 1 migrates to 2 without reinterpreting his
 Local scores and answer data are inspectable/editable and are not competitive proof. Static export security headers are generated from actual hydration scripts and tested in production preview. ODbL/MIT data attribution and unrestricted derivative-database downloads are part of that export. No public hosting deployment is implied.
 
 See [operating guide](../knowledge-engine.md), [ADR 0003](../decisions/0003-ignition-knowledge.md), [source evaluation](../review/source-evaluation.md) and the V0.2 delivery record for measured limits. PWA/offline startup, full daily/seeded modes and independent release audits remain later work.
+
+## SUPERNOVA
+
+The SUPERNOVA build pins the IGNITION checksum, audits every older question and ingests a versioned local snapshot of independently authored facts and references. It emits content-3, the eligibility audit and a review worksheet. Question records carry per-prompt salience provenance.
+
+The runtime retains all three registries. Archived responses use their own identity index, scoring, questions and validation rules. New launches call Composition V3 with an explicit flagship or Observatory pool. Relaxation keeps that pool. Observatory progress cannot replace a player's flagship best score. The data attribution page offers both compiled licensed databases. See [ADR 0004](../decisions/0004-supernova.md).

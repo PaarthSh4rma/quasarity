@@ -1,4 +1,12 @@
-# Known limitations — IGNITION V0.2
+# Known limitations — QUASARITY V0.2.1
+
+- The 403-question bank has 28 flagship questions and 375 unranked Observatory questions. The new finished sets deepen seven categories, but the flagship needs 472 more eligible questions and broader depth to meet the target. The full bank still depends heavily on geography, chemistry and mathematics.
+- The salience bands are editorial estimates about contextual recall. Independent factual review and human playtesting are pending. There is no empirical calibration or real-player response telemetry.
+- Composition works on a finite flagship bank. Seven questions fill one quarter of it each session, so regular players will encounter repeats after a few flights. Category inventory is capped at 25%, with 7 of 28 flagship questions in Astronomy.
+- QUASARITY remains a working product identity pending domain and trademark clearance. Browser saves depend on the origin. The GitHub rename did not change browser storage identifiers.
+- Browser and performance validation is local Chromium. Real Safari, field performance and assistive-technology audits remain open.
+
+## Historical IGNITION limitations
 
 The knowledge engine is functional locally; the new corpus is automatically validated and awaits independent human factual/editorial acceptance. This is not a release-ready assertion.
 
