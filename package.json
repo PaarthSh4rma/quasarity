@@ -7,9 +7,9 @@
   },
   "scripts": {
     "dev": "next dev apps/web",
-    "build": "next build apps/web",
-    "start": "next start apps/web",
-    "preview": "python3 -m http.server 3000 --directory apps/web/out",
+    "build": "next build apps/web && node tools/security/headers.mjs",
+    "start": "npm run preview",
+    "preview": "python3 tools/preview.py",
     "typecheck": "tsc --noEmit -p apps/web/tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
@@ -17,7 +17,9 @@
     "data:validate": "python3 tools/validation/validate.py",
     "data:build": "python3 tools/ingestion/build.py",
     "check": "npm run lint && npm run typecheck && npm test && npm run data:validate",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "format": "prettier --write apps packages tests *.ts *.mjs",
+    "format:check": "prettier --check apps packages tests *.ts *.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -33,6 +35,7 @@
     "@types/react-dom": "^19.2.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.5.0",
+    "prettier": "3.10.2",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
   },
