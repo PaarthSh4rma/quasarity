@@ -1,4 +1,13 @@
-# Known limitations — QUASARITY V0.2.2
+# Known limitations — QUASARITY V0.3 VOYAGER
+
+- Upgraded devices can backfill career progress from the completed flights that survive in the earlier 50-flight log. Older missing records are unavailable. New schema-3 completions contribute to lifetime statistics after leaving the visible log.
+- The Codex keeps a permanent first-discovery record and a best ranked result. Its encounter list reflects the retained flight history and current flight. Category comparisons are local and require ten resolved flagship rounds before indicating a strength.
+- Question difficulty labels remain heuristic. No evidence supports adaptive flagship difficulty or empirical rarity calibration. Independent factual review and volunteer gameplay acceptance remain open.
+- Browser validation and the short-viewport keyboard check are automated. Physical mobile keyboards, physical Safari, field performance, human assistive-technology review and representative Lighthouse scores are still open. See the delivery record for measured local performance.
+- VOYAGER’s local throttled LCP was 748 ms, with a CLS of 0.000. The same test reached launch readiness in 12.83 s. The existing eager content load still limits cold startup.
+- VOYAGER preserves 258 flagship and 357 Observatory questions. No public push or deployment is included. Daily Expedition, Wormhole and an offline-startup PWA remain planned.
+
+## Historical STELLAR NURSERY limitations
 
 - The milestone meets the flagship minimum. The stretch goals still need 242 flagship prompts, 385 total prompts and six more categories with at least 30 eligible questions. The current largest category is Cinema at 45 of 258 flagship questions.
 - Familiarity is based on an English Wikipedia window and only 18 questions use the contextual recovery model. The remaining 240 flagship questions use editorial estimates. Independent review and actual player-response calibration remain open.

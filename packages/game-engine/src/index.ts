@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ShipIdSchema } from "./ships";
+export { ShipIdSchema, SHIP_IDS, type ShipId } from "./ships";
 import {
   CONTENT_VERSION,
   SCORING_VERSION,
@@ -26,6 +28,7 @@ export const ResultSchema = z.object({
 export const MissionSchema = z.object({
   id: z.string(),
   seed: z.string(),
+  shipId: ShipIdSchema.optional(),
   contentVersion: ContentVersionSchema,
   contentChecksum: z.string().length(64).optional(),
   compositionVersion: z.string().optional(),

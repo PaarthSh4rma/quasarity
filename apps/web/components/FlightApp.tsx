@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createMission,
   roundToken,
   totalScore,
   missionMaxScore,
-  missionLabel,
   isObservatory,
   transition,
   type Event,
   type Mission,
+  type ShipId,
 } from "@outlier/game-engine";
 import { answerContext, questionById } from "@outlier/question-engine";
 import { validateAnswer } from "@outlier/answer-validator";
@@ -22,18 +22,31 @@ import {
   type Player,
 } from "../lib/storage";
 import { Mark } from "./Planet";
+import {
+  careerTotals,
+  rarityDistribution,
+  roundRarity,
+  shipUnlocked,
+} from "@outlier/career-engine";
+import { destination } from "@outlier/scoring-engine";
+import DiscoveryCodex from "./DiscoveryCodex";
+import { Hangar, KnowledgeProfile, VoyagerAtlas } from "./CareerViews";
+import { FlightAudio } from "../lib/flightAudio";
 import LaunchControl from "./LaunchControl";
 import MissionConsole from "./MissionConsole";
 import ExpeditionReport from "./ExpeditionReport";
 import { exportPlaytest, type PlaytestMode } from "../lib/playtest";
-import {
-  AtlasView,
-  CodexView,
-  HistoryView,
-  SettingsView,
-} from "./KnowledgeViews";
+import { HistoryView, SettingsView } from "./KnowledgeViews";
 
-type Screen = "home" | "mission" | "atlas" | "codex" | "history" | "settings";
+type Screen =
+  | "home"
+  | "mission"
+  | "atlas"
+  | "codex"
+  | "history"
+  | "settings"
+  | "hangar"
+  | "profile";
 
 export default function FlightApp() {
   const [player, setPlayer] = useState<Player | null>(null);
@@ -54,6 +67,7 @@ export default function FlightApp() {
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const channel = useRef<BroadcastChannel | null>(null);
+  const [audio] = useState(() => new FlightAudio());
   const [stale, setStale] = useState(false);
   const [offline, setOffline] = useState(false);
 
@@ -134,6 +148,8 @@ export default function FlightApp() {
     };
   }, [adopt]);
 
+  useEffect(() => () => audio.close(), [audio]);
+
   const mission = player?.mission;
   const dispatch = useCallback(
     async (event: Event) => {
@@ -141,12 +157,40 @@ export default function FlightApp() {
       if (!p?.mission || lock.current || blocked.current) return;
       const next = transition(p.mission, event);
       if (next === p.mission) return;
-      if (await commit(recordMission(p, next))) {
+      if (p.settings.sound && event.type !== "tick") audio.prepare();
+      const saved = recordMission(p, next);
+      if (await commit(saved)) {
         setAnswer("");
         setNotice("");
+        if (p.settings.sound) {
+          if (event.type === "start") audio.play("launch");
+          else if (next.phase === "complete") {
+            audio.play("finish");
+            if (
+              Object.keys(saved.career.patches).length >
+                Object.keys(p.career.patches).length ||
+              Object.keys(saved.career.unlockedShips).length >
+                Object.keys(p.career.unlockedShips).length
+            )
+              audio.play("award", 0.3);
+          } else if (event.type === "submit") {
+            const result = next.results.at(-1);
+            const tier = result && roundRarity(next, result);
+            audio.play("submit");
+            if (result?.verdict === "valid")
+              audio.play(
+                tier === "Quasar"
+                  ? "quasar"
+                  : tier === "Rare" || tier === "Epic" || tier === "Legendary"
+                    ? "rare"
+                    : "common",
+                0.07,
+              );
+          }
+        }
       }
     },
-    [commit],
+    [audio, commit],
   );
 
   useEffect(() => {
@@ -158,22 +202,33 @@ export default function FlightApp() {
       void dispatch({ type: "tick", at: now, token: roundToken(mission) });
   }, [mission, now, dispatch]);
   useEffect(() => {
+    // Let the skip link receive the first Tab on the static landing page.
+    if (screen === "home" && !playerRef.current) return;
     if (screen === "mission" && mission?.phase === "active")
       input.current?.focus();
     else heading.current?.focus();
-  }, [screen, mission?.phase, mission?.index]);
+  }, [screen, mission?.phase, mission?.index, report?.id]);
 
   async function updateSettings(settings: Player["settings"]) {
     const p = playerRef.current;
     if (!p || lock.current || blocked.current) return;
+    if (settings.sound && !p.settings.sound) audio.prepare();
     const next = { ...p, settings };
     // Preferences acknowledge the input immediately; gameplay stays transactional.
     setPlayer(next);
     if (!(await commit(next))) setPlayer(p);
+    else if (!settings.sound && p.settings.sound) audio.close();
   }
+  async function selectShip(ship: ShipId) {
+    const p = playerRef.current;
+    if (!p || !shipUnlocked(p.career, ship) || ship === p.selectedShip) return;
+    if (await commit({ ...p, selectedShip: ship }))
+      setNotice("Spacecraft assigned for your next expedition.");
+  }
+
   async function launch(mode: Mission["mode"] = "explore") {
     const p = playerRef.current;
-    if (!p) return;
+    if (!p || (p.mission && p.mission.phase !== "complete")) return;
     const m = createMission(
       crypto.randomUUID(),
       Date.now(),
@@ -181,7 +236,7 @@ export default function FlightApp() {
       p.exposed,
       mode,
     );
-    if (await commit({ ...p, mission: m })) {
+    if (await commit({ ...p, mission: { ...m, shipId: p.selectedShip } })) {
       setScreen("mission");
       setAnswer("");
       setNotice("");
@@ -243,7 +298,17 @@ export default function FlightApp() {
     }
   }
   async function copyReport(m: Mission) {
-    const text = `QUASARITY · ${totalScore(m)}/${missionMaxScore(m)} · ${m.results.filter((r) => r.verdict === "valid").length}/7 discoveries · ${missionLabel(m)}. ${isObservatory(m) ? "Practice points" : "Estimated rarity"} · local unverified score.`;
+    const points = totalScore(m);
+    const correct = m.results.filter(
+      (round) => round.verdict === "valid",
+    ).length;
+    const rarity = Object.entries(rarityDistribution(m))
+      .map(([tier, count]) => `${count} ${tier}`)
+      .join(" · ");
+    const summary = isObservatory(m)
+      ? "Observatory practice"
+      : destination(points).name;
+    const text = `QUASARITY · ${points}/${missionMaxScore(m)} · ${correct}/7 correct · ${summary}${rarity ? ` · Estimated rarity: ${rarity}` : ""}`;
     setShare(text);
     try {
       await navigator.clipboard.writeText(text);
@@ -252,7 +317,10 @@ export default function FlightApp() {
       setNotice("Select and copy the report below.");
     }
   }
-  const discoveryCount = Object.keys(player?.discoveries ?? {}).length;
+  const career = useMemo(
+    () => (player ? careerTotals(player.career, player.history) : null),
+    [player],
+  );
   const score = mission ? totalScore(mission) : 0;
   const activeReport =
     report ??
@@ -270,7 +338,7 @@ export default function FlightApp() {
 
   return (
     <div
-      className={`app-shell ${player?.settings.reducedMotion ? "reduce-motion" : ""}`}
+      className={`app-shell voyager-shell ${player?.settings.reducedMotion ? "reduce-motion" : ""}`}
     >
       <a className="skip-link" href="#main">
         Skip to content
@@ -294,12 +362,15 @@ export default function FlightApp() {
               ["home", "Launch Control"],
               ["atlas", "Star Atlas"],
               ["codex", "Discovery Codex"],
+              ["hangar", "Hangar"],
+              ["profile", "Knowledge profile"],
               ["history", "Flight Log"],
             ] as const
           ).map(([id, label]) => (
             <button
               key={id}
               onClick={() => go(id)}
+              disabled={!player}
               aria-current={screen === id ? "page" : undefined}
             >
               {label}
@@ -309,6 +380,7 @@ export default function FlightApp() {
         <button
           className="settings-button"
           onClick={() => go("settings")}
+          disabled={!player}
           aria-label="Settings"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -375,21 +447,20 @@ export default function FlightApp() {
           </p>
         )}
         {!player && !storageError && (
-          <div className="loading" role="status">
-            <Mark />
-            <p>ESTABLISHING CONTACT</p>
-          </div>
+          <p className="sr-only" role="status">
+            Loading flight data.
+          </p>
         )}
-        {player && screen === "home" && (
+        {screen === "home" && (
           <LaunchControl
             player={player}
             hasFlight={!!hasFlight}
-            disabled={disabled}
+            disabled={disabled || !player}
             launch={() => launch()}
             practice={() => launch("practice")}
             go={go}
             updateSettings={updateSettings}
-            discoveredCount={discoveryCount}
+            career={career}
             heading={heading}
           />
         )}
@@ -434,6 +505,7 @@ export default function FlightApp() {
           )}
         {player && activeReport && (
           <ExpeditionReport
+            player={player}
             mission={activeReport}
             heading={heading}
             disabled={disabled}
@@ -444,16 +516,34 @@ export default function FlightApp() {
             share={share}
           />
         )}
-        {player && screen === "atlas" && (
-          <AtlasView player={player} heading={heading} />
-        )}
-        {player && screen === "codex" && (
-          <CodexView
+        {player && career && screen === "atlas" && (
+          <VoyagerAtlas
             player={player}
+            career={career}
+            heading={heading}
+            onHistory={() => go("history")}
+          />
+        )}
+        {player && career && screen === "codex" && (
+          <DiscoveryCodex
+            player={player}
+            career={career}
             heading={heading}
             go={go}
             hasFlight={!!hasFlight}
           />
+        )}
+        {player && career && screen === "hangar" && (
+          <Hangar
+            player={player}
+            career={career}
+            heading={heading}
+            disabled={disabled}
+            select={(ship) => void selectShip(ship)}
+          />
+        )}
+        {player && career && screen === "profile" && (
+          <KnowledgeProfile player={player} career={career} heading={heading} />
         )}
         {player && screen === "history" && !report && (
           <HistoryView

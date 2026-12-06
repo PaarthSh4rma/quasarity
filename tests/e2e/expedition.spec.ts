@@ -74,7 +74,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
     userAgent: navigator.userAgent,
   }));
   writeFileSync(
-    `docs/measurements/v022-browser-${info.project.name}.json`,
+    info.outputPath("browser-timings.json"),
     JSON.stringify(
       {
         ...timings,
@@ -98,7 +98,7 @@ test("launch control is responsive, accessible and keyboard navigable", async ({
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await page.screenshot({
-    path: `docs/screenshots/v022-${info.project.name}-launch.png`,
+    path: info.outputPath(`launch.png`),
     fullPage: true,
   });
 });
@@ -111,7 +111,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await start(page);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/v022-${info.project.name}-gameplay.png`,
+    path: info.outputPath(`gameplay.png`),
     fullPage: true,
   });
   let score = 0;
@@ -124,7 +124,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
     if (i === 0) await page.context().setOffline(false);
     if (i === 0)
       await page.screenshot({
-        path: `docs/screenshots/v022-${info.project.name}-reveal.png`,
+        path: info.outputPath(`reveal.png`),
         fullPage: true,
       });
     await page
@@ -141,7 +141,7 @@ test("a complete seven-round expedition, report, discoveries and unlimited repla
   await expect(page.locator(".report-round")).toHaveCount(7);
   await audit(page);
   await page.screenshot({
-    path: `docs/screenshots/v022-${info.project.name}-report.png`,
+    path: info.outputPath(`report.png`),
     fullPage: true,
   });
   await page.getByRole("button", { name: "Share flight report" }).click();
@@ -197,7 +197,9 @@ test("incorrect answer, refresh/reveal recovery, passing and active session resu
   await page.reload();
   await page.getByRole("button", { name: "Resume expedition" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(question!);
-  await expect(page.locator(".telemetry-score strong")).toHaveText("0/ 700");
+  await expect(page.locator(".telemetry-score strong")).toHaveText(
+    /^0\s*\/\s*700$/,
+  );
 });
 
 test("deadline wins after background time and refresh", async ({ page }) => {
@@ -391,6 +393,7 @@ test("content-1 progress migrates, resumes and reports its historical scoring", 
     .getByRole("button", { name: "Discovery Codex", exact: true })
     .click();
   await expect(page.locator(".codex-entry")).toHaveCount(2);
+  await page.getByRole("button", { name: /^Earth Astronomy/ }).click();
   await expect(
     page.getByRole("heading", { name: "Earth", exact: true }),
   ).toBeVisible();
@@ -530,14 +533,14 @@ test("generated chemistry and mathematics render real explanations", async ({
     await page.getByRole("button", { name: "Resume expedition" }).click();
     await expect(page.getByLabel("YOUR ANSWER", { exact: true })).toBeVisible();
     await page.screenshot({
-      path: `docs/screenshots/v022-${info.project.name}-${category}.png`,
+      path: info.outputPath(`${category}.png`),
       fullPage: true,
     });
     await correct(page);
     if (category === "mathematics")
       await expect(page.locator(".reveal")).toContainText("with no remainder");
     await page.screenshot({
-      path: `docs/screenshots/v022-${info.project.name}-${category}-reveal.png`,
+      path: info.outputPath(`${category}-reveal.png`),
       fullPage: true,
     });
     expect(
@@ -605,7 +608,7 @@ test("playtest feedback is opt-in, persists locally and exports separately", asy
     page.getByText("Observation saved on this device."),
   ).toBeVisible();
   await page.screenshot({
-    path: `docs/screenshots/v022-${testInfo.project.name}-playtest.png`,
+    path: testInfo.outputPath(`playtest.png`),
     fullPage: true,
     animations: "disabled",
   });

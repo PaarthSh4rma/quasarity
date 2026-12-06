@@ -4,6 +4,8 @@ The knowledge exploration game. **Extraordinary answers. Extraordinary distances
 
 [Directive 004](directive-004.md) expands the flagship pool and formalizes local review. Estimated rarity combines contextual judgment with optional familiarity evidence. Archived flights retain their original content and scores. A volunteer can explicitly capture and export observations locally.
 
+[Directive 005](directive-005.md) adds a career atlas, mission patches and unlockable cosmetic spacecraft. Career propulsion comes from completed flagship flights. The optional sound effects and motion settings support the same gameplay interactions.
+
 # PROJECT OUTLIER
 ## Founding Product Specification & Engineering Mandate — V1.0
 

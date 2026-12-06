@@ -1,5 +1,12 @@
 # Changelog
 
+
+## 0.3.0 VOYAGER
+
+- Add a career Star Atlas, four original cosmetic spacecraft, nine mission patches, a searchable Discovery Codex and a personal knowledge profile.
+- Redesigned launch, rounds, rarity reveals and flight reports with selected-vessel art, voluntary sound effects and reduced-motion support.
+- Migrate device storage to schema 3 with historical backfill and lifetime rollups. Preserve content, validator, scoring and timing versions.
+
 ## 0.2.2 STELLAR NURSERY
 
 - Expand flagship to 258 questions across 12 categories and retain 357 Observatory questions.

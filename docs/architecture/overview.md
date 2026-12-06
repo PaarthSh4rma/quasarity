@@ -38,3 +38,7 @@ The runtime retains all three registries. Archived responses use their own ident
 Content-4 pins content-3 and adds a reproducible offline overlay. A separate developer acquisition command resolves a bounded set of Wikimedia article IDs and records a fixed monthly attention window. The offline compiler takes the locked snapshot, reviewed contextual overrides, and eight factual packs through the existing answer-set and provenance validators. Composition V4 widens the flagship recent-history window while keeping the eligibility gate in every fallback.
 
 The static client retains the three earlier content registries. Local opt-in playtest observations use separate storage keys and export only when requested. A developer command imports contributed files off the player’s device. First-answer calibration and strategic feedback use distinct observation kinds.
+
+## VOYAGER
+
+The career engine derives completed-flight statistics and evaluates versioned achievements independently of React. Player schema 3 stores the archived lifetime rollup, evidence-backed unlock records, the selected cosmetic vessel and sound preference. The retained 50-flight history stays authoritative for recent rounds. A new flight pins its vessel for reveals and reports. The exact knowledge and scoring inputs remain unchanged. [ADR 0005](../decisions/0005-voyager.md)

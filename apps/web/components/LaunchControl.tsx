@@ -1,175 +1,135 @@
-import { BUNDLE } from "@outlier/question-engine";
 import type { Ref } from "react";
+import { frontierFor, SHIPS, type CareerTotals } from "@outlier/career-engine";
 import type { Player } from "../lib/storage";
-import Planet from "./Planet";
-import { number } from "../lib/format";
+import Departure from "./Departure";
+
 type Props = {
-  player: Player;
+  player: Player | null;
+  career: CareerTotals | null;
   hasFlight: boolean;
   disabled: boolean;
   launch: () => Promise<void>;
   practice: () => Promise<void>;
-  go: (screen: "mission") => void;
+  go: (screen: "mission" | "atlas" | "hangar" | "codex" | "profile") => void;
   updateSettings: (settings: Player["settings"]) => Promise<void>;
-  discoveredCount: number;
   heading: Ref<HTMLHeadingElement>;
 };
+
 export default function LaunchControl({
   player,
+  career,
   hasFlight,
   disabled,
   launch,
   practice,
   go,
   updateSettings,
-  discoveredCount,
   heading,
 }: Props) {
+  const ship =
+    SHIPS.find((entry) => entry.id === player?.selectedShip) ?? SHIPS[0];
+  const frontier = frontierFor(career?.propulsion ?? 0);
   return (
-    <>
-      <section className="hero">
-        <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="signal-dot" /> FLIGHT SYSTEMS ONLINE{" "}
+    <section className="voyager-launch">
+      <div className="departure-stage">
+        <Departure ship={ship.id} />
+        <div className="departure-copy">
+          <p className="eyebrow launch-kicker">
+            <span className="signal-dot" /> Launch Control
           </p>
           <h1 ref={heading} tabIndex={-1}>
-            Extraordinary answers.
+            Extraordinary
+            <br className="hero-break" /> answers.
             <br />
-            <em>Extraordinary distances.</em>
+            <em>
+              Extraordinary
+              <br className="hero-break" /> distances.
+            </em>
           </h1>
-          <p className="hero-description">The knowledge exploration game.</p>
-          <div className="hero-action">
-            {hasFlight ? (
-              <button
-                className="primary"
-                disabled={disabled}
-                onClick={() => go("mission")}
-              >
-                Resume expedition <span>↗</span>
-              </button>
-            ) : (
-              <button className="primary" disabled={disabled} onClick={launch}>
-                Launch expedition <span>↗</span>
-              </button>
-            )}
+          <p className="departure-description">
+            One question. Many right answers. The less obvious your answer, the
+            further your spacecraft travels.
+          </p>
+          <div className="departure-actions">
+            <button
+              className="primary"
+              disabled={disabled}
+              onClick={() => (hasFlight ? go("mission") : void launch())}
+            >
+              {hasFlight ? "Resume expedition" : "Launch expedition"}{" "}
+              <span aria-hidden="true">↗</span>
+            </button>
             {!hasFlight && (
               <button
                 className="secondary"
                 disabled={disabled}
-                onClick={practice}
+                onClick={() => void practice()}
               >
-                Open Observatory ↗
+                Open Observatory <span aria-hidden="true">↗</span>
               </button>
             )}
-            <span className="action-note">
-              7 QUESTIONS ·{" "}
-              {player.settings.untimed ? "NO TIMER" : "25 SEC / ROUND"} · NO
-              LIMITS
-            </span>
           </div>
+          <p className="action-note">Seven rounds · Free and unlimited</p>
         </div>
-        <Planet />
-        <div className="scene-caption">
-          <span>FREE EXPLORATION</span>
-        </div>
-      </section>
-      <section className="flight-deck" aria-labelledby="flight-plan-title">
-        <div className="deck-intro">
-          <p className="eyebrow">YOUR FLIGHT PLAN</p>
-          <h2 id="flight-plan-title">
-            Think a little
-            <br /> further out.
-          </h2>
-          <p>
-            Correct is the starting point.
-            <br /> Unexpected is the destination.
-          </p>
-        </div>
-        <div className="instructions">
-          <article>
-            <span>01</span>
-            <div>
-              <h3>Find your answer.</h3>
-              <p>
-                Every question has several correct answers. You only need one.
-              </p>
-            </div>
-          </article>
-          <article>
-            <span>02</span>
-            <div>
-              <h3>Go for the overlooked.</h3>
-              <p>
-                Less obvious answers earn more propulsion. Rarity is an
-                editorial estimate.
-              </p>
-            </div>
-          </article>
-          <article>
-            <span>03</span>
-            <div>
-              <h3>See where it takes you.</h3>
-              <p>
-                Seven rounds chart your journey. Every correct answer adds to
-                your Codex.
-              </p>
-            </div>
-          </article>
-        </div>
-        <div className="mission-config">
-          <span className="eyebrow">MISSION PARAMETERS</span>
-          <label className="toggle-row">
-            <input
-              type="checkbox"
-              checked={player.settings.untimed}
-              disabled={disabled || !!hasFlight}
-              onChange={(e) =>
+        <button
+          className="craft-callout"
+          disabled={!player}
+          onClick={() => go("hangar")}
+        >
+          <span>Assigned spacecraft</span>
+          <strong>
+            {ship.name} <span aria-hidden="true">↗</span>
+          </strong>
+        </button>
+      </div>
+      <div className="departure-navigation" aria-label="Flight preparation">
+        <button
+          className="departure-link"
+          disabled={!player}
+          onClick={() => go("atlas")}
+        >
+          <span>Current frontier</span>
+          <strong>{frontier.name}</strong>
+          <i aria-hidden="true">↗</i>
+        </button>
+        <button
+          className="departure-link"
+          disabled={!player}
+          onClick={() => go("codex")}
+        >
+          <span>Discovery Codex</span>
+          <strong>
+            {Object.keys(player?.discoveries ?? {}).length} catalogued
+          </strong>
+          <i aria-hidden="true">↗</i>
+        </button>
+        <label className="toggle-row departure-toggle">
+          <input
+            type="checkbox"
+            checked={player?.settings.untimed ?? false}
+            disabled={disabled || hasFlight}
+            onChange={(event) => {
+              if (player)
                 void updateSettings({
                   ...player.settings,
-                  untimed: e.target.checked,
-                })
-              }
-            />
-            <span>
-              <strong>Untimed exploration</strong>
-              <small>A little more space to think.</small>
-            </span>
-          </label>
-          <div className="local-stats">
-            <div>
-              <strong>{number(player.history.length)}</strong>
-              <span>FLIGHTS LOGGED</span>
-            </div>
-            <div>
-              <strong>{number(discoveredCount)}</strong>
-              <span>DISCOVERIES</span>
-            </div>
-          </div>
-          <p className="fine-print">
-            Progress stays on this device.
-            <br />
-            Observatory offers untimed practice and equal points per correct
-            answer.
-          </p>
-        </div>
-      </section>
-      <div className="content-note">
-        <span>QUESTION BANK</span>
-        <p>
-          {BUNDLE.manifest.flagshipCount} rarity questions ·{" "}
-          {BUNDLE.manifest.practiceCount} Observatory questions.{" "}
-          {Object.keys(BUNDLE.manifest.categoryCounts).length} fields of
-          knowledge. New content is automatically checked and awaits editorial
-          acceptance.
-        </p>
-        <a
-          href="https://github.com/PaarthSh4rma/quasarity"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Mission archive ↗
-        </a>
+                  untimed: event.target.checked,
+                });
+            }}
+          />
+          <span>
+            <strong>Untimed exploration</strong>
+            <small>Applies to the next expedition.</small>
+          </span>
+        </label>
       </div>
-    </>
+      <details className="launch-instructions">
+        <summary>How to fly</summary>
+        <p>
+          Enter one valid answer each round. Overlooked answers can earn more
+          propulsion based on an estimated rarity for that question. Observatory
+          gives you untimed practice with equal points for every correct answer.
+        </p>
+      </details>
+    </section>
   );
 }

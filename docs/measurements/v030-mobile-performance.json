@@ -1,0 +1,249 @@
+{
+  "scope": "Local production, Chromium Pixel 7 emulation, three distinct browser contexts per condition, no field data.",
+  "environment": {
+    "browser": "159.0.8154.6",
+    "node": "v26.8.2",
+    "arch": "arm64",
+    "platform": "darwin"
+  },
+  "throttle": {
+    "cpuSlowdown": 4,
+    "latencyMs": 120,
+    "downloadMbps": 5,
+    "uploadMbps": 1.5
+  },
+  "timings": {
+    "before": {
+      "assets": {
+        "js": {
+          "bytes": 7201553,
+          "gzipBytes": 713786
+        },
+        "css": {
+          "bytes": 24832,
+          "gzipBytes": 5941
+        }
+      },
+      "unthrottled": {
+        "samples": [
+          {
+            "lcpMs": 368,
+            "cls": 0,
+            "readyMs": 359.79999999701977,
+            "registryMs": 74.10000000149012,
+            "initialTransferBytes": 7117296,
+            "longestObservedInteractionMs": 56,
+            "observedInteractionEntries": 9,
+            "revealFrameP95Ms": 16.799999999999955,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34403012
+          },
+          {
+            "lcpMs": 212,
+            "cls": 0,
+            "readyMs": 234.79999999701977,
+            "registryMs": 67.5,
+            "initialTransferBytes": 7117296,
+            "longestObservedInteractionMs": 48,
+            "observedInteractionEntries": 10,
+            "revealFrameP95Ms": 16.800000000000068,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34746388
+          },
+          {
+            "lcpMs": 196,
+            "cls": 0,
+            "readyMs": 222.09999999403954,
+            "registryMs": 63.600000001490116,
+            "initialTransferBytes": 7117296,
+            "longestObservedInteractionMs": 48,
+            "observedInteractionEntries": 10,
+            "revealFrameP95Ms": 16.700000000000045,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34691716
+          }
+        ],
+        "median": {
+          "lcpMs": 212,
+          "cls": 0,
+          "readyMs": 234.79999999701977,
+          "registryMs": 67.5,
+          "initialTransferBytes": 7117296,
+          "longestObservedInteractionMs": 48,
+          "observedInteractionEntries": 10,
+          "revealFrameP95Ms": 16.799999999999955,
+          "revealFramesOver25Ms": 0,
+          "jsHeapUsedBytes": 34691716
+        }
+      },
+      "throttled": {
+        "samples": [
+          {
+            "lcpMs": 12304,
+            "cls": 0.10053577421109272,
+            "readyMs": 12707.10000000149,
+            "registryMs": 263.6000000014901,
+            "initialTransferBytes": 7117296,
+            "longestObservedInteractionMs": 80,
+            "observedInteractionEntries": 6,
+            "revealFrameP95Ms": 16.799999999999272,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34650032
+          },
+          {
+            "lcpMs": 12304,
+            "cls": 0.10053577421109272,
+            "readyMs": 12722.69999999553,
+            "registryMs": 260.3999999985099,
+            "initialTransferBytes": 7117296,
+            "longestObservedInteractionMs": 72,
+            "observedInteractionEntries": 6,
+            "revealFrameP95Ms": 16.700000000000728,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34726260
+          },
+          {
+            "lcpMs": 12292,
+            "cls": 0.10053577421109272,
+            "readyMs": 12717.29999999702,
+            "registryMs": 255.5,
+            "initialTransferBytes": 7117296,
+            "longestObservedInteractionMs": 80,
+            "observedInteractionEntries": 9,
+            "revealFrameP95Ms": 16.700000000000728,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34786660
+          }
+        ],
+        "median": {
+          "lcpMs": 12304,
+          "cls": 0.10053577421109272,
+          "readyMs": 12717.29999999702,
+          "registryMs": 260.3999999985099,
+          "initialTransferBytes": 7117296,
+          "longestObservedInteractionMs": 80,
+          "observedInteractionEntries": 6,
+          "revealFrameP95Ms": 16.700000000000728,
+          "revealFramesOver25Ms": 0,
+          "jsHeapUsedBytes": 34726260
+        }
+      }
+    },
+    "after": {
+      "assets": {
+        "js": {
+          "bytes": 7233564,
+          "gzipBytes": 723469
+        },
+        "css": {
+          "bytes": 50891,
+          "gzipBytes": 11611
+        }
+      },
+      "unthrottled": {
+        "samples": [
+          {
+            "lcpMs": 72,
+            "cls": 0,
+            "readyMs": 259.5,
+            "registryMs": 63.29999999701977,
+            "initialTransferBytes": 7175366,
+            "longestObservedInteractionMs": 56,
+            "observedInteractionEntries": 6,
+            "revealFrameP95Ms": 16.799999999999955,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 32279228
+          },
+          {
+            "lcpMs": 64,
+            "cls": 0,
+            "readyMs": 266.1000000014901,
+            "registryMs": 74.10000000149012,
+            "initialTransferBytes": 7175366,
+            "longestObservedInteractionMs": 48,
+            "observedInteractionEntries": 10,
+            "revealFrameP95Ms": 16.700000000000045,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 32315932
+          },
+          {
+            "lcpMs": 68,
+            "cls": 0,
+            "readyMs": 291.20000000298023,
+            "registryMs": 71.60000000149012,
+            "initialTransferBytes": 7175366,
+            "longestObservedInteractionMs": 64,
+            "observedInteractionEntries": 6,
+            "revealFrameP95Ms": 16.700000000000045,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 32402108
+          }
+        ],
+        "median": {
+          "lcpMs": 68,
+          "cls": 0,
+          "readyMs": 266.1000000014901,
+          "registryMs": 71.60000000149012,
+          "initialTransferBytes": 7175366,
+          "longestObservedInteractionMs": 56,
+          "observedInteractionEntries": 6,
+          "revealFrameP95Ms": 16.700000000000045,
+          "revealFramesOver25Ms": 0,
+          "jsHeapUsedBytes": 32315932
+        }
+      },
+      "throttled": {
+        "samples": [
+          {
+            "lcpMs": 736,
+            "cls": 0,
+            "readyMs": 12873.29999999702,
+            "registryMs": 281.6000000014901,
+            "initialTransferBytes": 7175366,
+            "longestObservedInteractionMs": 72,
+            "observedInteractionEntries": 6,
+            "revealFrameP95Ms": 16.700000000000728,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34886372
+          },
+          {
+            "lcpMs": 748,
+            "cls": 0,
+            "readyMs": 12834.70000000298,
+            "registryMs": 262.70000000298023,
+            "initialTransferBytes": 7175366,
+            "longestObservedInteractionMs": 80,
+            "observedInteractionEntries": 6,
+            "revealFrameP95Ms": 16.700000000000728,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 34904324
+          },
+          {
+            "lcpMs": 752,
+            "cls": 0,
+            "readyMs": 12797.5,
+            "registryMs": 250.80000000447035,
+            "initialTransferBytes": 7175366,
+            "longestObservedInteractionMs": 88,
+            "observedInteractionEntries": 9,
+            "revealFrameP95Ms": 16.799999999999272,
+            "revealFramesOver25Ms": 0,
+            "jsHeapUsedBytes": 35024948
+          }
+        ],
+        "median": {
+          "lcpMs": 748,
+          "cls": 0,
+          "readyMs": 12834.70000000298,
+          "registryMs": 262.70000000298023,
+          "initialTransferBytes": 7175366,
+          "longestObservedInteractionMs": 80,
+          "observedInteractionEntries": 6,
+          "revealFrameP95Ms": 16.700000000000728,
+          "revealFramesOver25Ms": 0,
+          "jsHeapUsedBytes": 34904324
+        }
+      }
+    }
+  }
+}

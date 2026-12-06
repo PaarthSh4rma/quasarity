@@ -20,3 +20,4 @@ next-env.d.ts
 .cache/nursery/
 /apps/web/public/data/content-4.json
 /apps/web/public/data/cricsheet-LICENSE.txt
+/apps/web/public/data/attribution.css

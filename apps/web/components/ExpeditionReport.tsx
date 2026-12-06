@@ -9,7 +9,18 @@ import {
 import { questionById } from "@outlier/question-engine";
 import { destination, rarityScore } from "@outlier/scoring-engine";
 import { date, number } from "../lib/format";
+import {
+  PATCHES,
+  SHIPS,
+  rarityDistribution,
+  roundRarity,
+} from "@outlier/career-engine";
+import { FlightJourney } from "./FlightJourney";
+import { PatchMark } from "./CareerViews";
+import type { Player } from "../lib/storage";
+import { canonicalEntity } from "@outlier/question-engine";
 type Props = {
+  player: Player;
   mission: Mission;
   heading: Ref<HTMLHeadingElement>;
   disabled: boolean;
@@ -21,6 +32,7 @@ type Props = {
 };
 export default function ExpeditionReport({
   mission: m,
+  player,
   heading,
   disabled,
   hasFlight,
@@ -33,21 +45,50 @@ export default function ExpeditionReport({
   const practice = isObservatory(m);
   const valid = m.results.filter((r) => r.verdict === "valid");
   const strongest = [...valid].sort((a, b) => b.score - a.score)[0];
+  const ship = SHIPS.find((ship) => ship.id === (m.shipId ?? "pathfinder"))!;
+  const discoveries = Object.entries(player.discoveries).filter(
+    ([, d]) => d.missionId === m.id,
+  );
+  const patches = PATCHES.filter(
+    (patch) => player.career.patches[patch.id]?.missionId === m.id,
+  );
+  const newShips = SHIPS.filter(
+    (item) => player.career.unlockedShips[item.id]?.missionId === m.id,
+  );
+  const distribution = Object.entries(rarityDistribution(m));
   return (
-    <section className="report-page">
-      <p className="eyebrow">EXPEDITION COMPLETE / FLIGHT REPORT</p>
-      <div className="section-heading">
-        <h1 ref={heading} tabIndex={-1}>
-          You went beyond
-          <br />
-          <em>the obvious.</em>
-        </h1>
-        <div className="report-score">
-          <strong>{points}</strong>
-          <span>
-            / {missionMaxScore(m)} {practice ? "PRACTICE POINTS" : "PROPULSION"}
-          </span>
+    <section className="report-page voyager-report">
+      <div className="report-hero">
+        <div className="report-hero-copy">
+          <p className="eyebrow">EXPEDITION COMPLETE / FLIGHT REPORT</p>
+          <h1 ref={heading} tabIndex={-1}>
+            {practice ? (
+              <>
+                Observatory <em>record.</em>
+              </>
+            ) : (
+              <>
+                Flight <em>complete.</em>
+              </>
+            )}
+          </h1>
+          <p>
+            {ship.name} · {missionLabel(m)} · {date(m.startedAt)}
+          </p>
+          <div className="report-score">
+            <strong>{points}</strong>
+            <span>
+              / {missionMaxScore(m)}{" "}
+              {practice ? "PRACTICE POINTS" : "PROPULSION"}
+            </span>
+          </div>
         </div>
+        <FlightJourney
+          score={points}
+          max={missionMaxScore(m)}
+          ship={ship.id}
+          practice={practice}
+        />
       </div>
       <div className="report-metrics">
         <div>
@@ -74,10 +115,57 @@ export default function ExpeditionReport({
           </strong>
         </div>
       </div>
-      <p className="fine-print">
-        {missionLabel(m)} · {practice ? "Practice points" : "Estimated rarity"}{" "}
-        · Local, unverified score · {date(m.startedAt)}
-      </p>
+      {!practice && (
+        <div
+          className="report-rarity-summary"
+          aria-label="Estimated rarity distribution"
+        >
+          <span>Estimated rarity</span>
+          {distribution.length ? (
+            distribution.map(([tier, count]) => (
+              <span key={tier}>
+                <strong>{count}</strong> {tier}
+              </span>
+            ))
+          ) : (
+            <p>No ranked answers on this flight.</p>
+          )}
+        </div>
+      )}
+      {(patches.length > 0 ||
+        newShips.length > 0 ||
+        discoveries.length > 0) && (
+        <section className="report-rewards" aria-labelledby="rewards-heading">
+          <p className="eyebrow">Career record</p>
+          <h2 id="rewards-heading">New on this flight</h2>
+          {patches.length > 0 && (
+            <ul className="report-patches">
+              {patches.map((patch) => (
+                <li key={patch.id}>
+                  <PatchMark index={PATCHES.indexOf(patch)} />
+                  <div>
+                    <strong>{patch.name}</strong>
+                    <small>Mission patch earned</small>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {newShips.map((item) => (
+            <p key={item.id}>
+              <strong>{item.name}</strong> is now available in the Hangar.
+            </p>
+          ))}
+          {discoveries.length > 0 && (
+            <p>
+              {discoveries.length} new discoveries ·{" "}
+              {discoveries
+                .map(([id]) => canonicalEntity(id)?.name ?? id)
+                .join(", ")}
+            </p>
+          )}
+        </section>
+      )}
       <div className="report-actions">
         <button
           className="primary"
@@ -105,9 +193,11 @@ export default function ExpeditionReport({
         />
       )}
       <div className="report-rounds">
+        <h2>Round-by-round log</h2>
         {m.results.map((r, i) => {
           const q = questionById(r.questionId, m.contentVersion);
           const entity = q.answers.find((a) => a.id === r.entityId);
+          const tier = roundRarity(m, r);
           return (
             <article className="report-round" key={r.questionId}>
               <span className="round-number">{number(i + 1)}</span>
@@ -126,7 +216,10 @@ export default function ExpeditionReport({
                   </span>
                 </p>
                 <details>
-                  <summary>Explore {q.answers.length} valid answers</summary>
+                  <summary>
+                    {entity ? "Alternative answers" : "Missed opportunities"} ·{" "}
+                    {q.answers.length} valid answers
+                  </summary>
                   <div className="answer-list">
                     {q.answers.map((a) => (
                       <span key={a.id}>
@@ -144,7 +237,10 @@ export default function ExpeditionReport({
                   </a>
                 </details>
               </div>
-              <strong className="round-points">+{r.score}</strong>
+              <div className="round-points">
+                <strong>+{r.score}</strong>
+                {tier && <small>{tier}</small>}
+              </div>
             </article>
           );
         })}

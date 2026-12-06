@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./voyager.css";
 export const metadata: Metadata = {
   title: "QUASARITY — The knowledge exploration game",
   description:

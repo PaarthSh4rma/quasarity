@@ -1,4 +1,5 @@
 import { answerExplanation } from "@outlier/question-engine";
+import { SHIPS, roundRarity } from "@outlier/career-engine";
 import type { Ref, FormEvent, Dispatch, SetStateAction } from "react";
 import type { Question } from "@outlier/knowledge-schema";
 import {
@@ -9,15 +10,11 @@ import {
   type Mission,
   type RoundResult,
 } from "@outlier/game-engine";
-import {
-  DESTINATIONS,
-  progress,
-  rarityScore,
-  rarityTierLabel,
-  hasRarityEstimate,
-} from "@outlier/scoring-engine";
+import { destination, rarityScore } from "@outlier/scoring-engine";
 import { number } from "../lib/format";
 import Playtest from "./Playtest";
+import Spacecraft from "./Spacecraft";
+import { FlightJourney } from "./FlightJourney";
 import type { PlaytestMode } from "../lib/playtest";
 
 type Props = {
@@ -38,6 +35,22 @@ type Props = {
   setAnswer: Dispatch<SetStateAction<string>>;
   setNotice: Dispatch<SetStateAction<string>>;
 };
+const resultLabels = {
+  valid: ["ANSWER CONFIRMED", "✦"],
+  invalid: ["OUTSIDE THE ANSWER SET", "◇"],
+  ambiguous: ["CLARIFICATION NEEDED", "◇"],
+  passed: ["QUESTION PASSED", "→"],
+  timeout: ["WINDOW CLOSED", "◌"],
+} satisfies Record<RoundResult["verdict"], [string, string]>;
+const tierMarks: Record<string, string> = {
+  Common: "·",
+  Uncommon: "✧",
+  Rare: "✦",
+  Epic: "◈",
+  Legendary: "✷",
+  Quasar: "✺",
+};
+
 export default function MissionConsole({
   mission,
   current,
@@ -58,65 +71,100 @@ export default function MissionConsole({
 }: Props) {
   const practice = isObservatory(mission);
   const matchedAnswer = current.answers.find((a) => a.id === latest?.entityId);
+  const ship = SHIPS.find(
+    (item) => item.id === (mission.shipId ?? "pathfinder"),
+  )!;
+  const maximum = missionMaxScore(mission);
+  const active = mission.phase === "active";
+  const rarity =
+    latest && mission.phase === "reveal" ? roundRarity(mission, latest) : null;
+  const completeRound = mission.index === 6;
   return (
-    <section className="mission-page">
+    <section
+      className="mission-page voyager-mission"
+      data-phase={mission.phase}
+    >
       <div className="mission-topline">
         <button className="text-button" onClick={() => go("home")}>
           ← Launch Control
         </button>
         <span>
-          {mission.mode === "practice"
-            ? practice
-              ? "OBSERVATORY PRACTICE"
-              : "UNTIMED EXPLORATION"
-            : "FREE EXPLORATION"}{" "}
-          / FLIGHT {mission.id.slice(0, 8).toUpperCase()}
+          {practice
+            ? "OBSERVATORY PRACTICE"
+            : mission.mode === "practice"
+              ? "UNTIMED EXPLORATION"
+              : "FLAGSHIP EXPEDITION"}{" "}
+          <span className="mission-ticket">
+            / {mission.id.slice(0, 8).toUpperCase()}
+          </span>
         </span>
       </div>
       {mission.phase === "briefing" ? (
-        <div className="briefing">
-          <p className="eyebrow">MISSION BRIEFING / EXPEDITION 01</p>
-          <h1 ref={heading} tabIndex={-1}>
-            Leave the
-            <br />
-            <em>familiar behind.</em>
-          </h1>
-          <p>
-            Seven questions. Many right answers.
-            <br />
-            Find one that’s a little less expected.
-          </p>
-          <div className="briefing-stats">
-            <div>
-              <strong>07</strong>
-              <span>ROUNDS</span>
-            </div>
-            <div>
-              <strong>{mission.duration ?? "∞"}</strong>
-              <span>{mission.duration ? "SECONDS EACH" : "NO TIMER"}</span>
-            </div>
-            <div>
-              <strong>{missionMaxScore(mission)}</strong>
-              <span>{practice ? "MAX PRACTICE POINTS" : "MAX PROPULSION"}</span>
-            </div>
+        <div
+          className="briefing voyager-briefing"
+          data-mode={practice ? "practice" : "flagship"}
+        >
+          <div className="briefing-copy">
+            <p className="eyebrow">
+              {practice ? "Untimed practice" : "Ready for departure"}
+            </p>
+            <h1 ref={heading} tabIndex={-1}>
+              {practice ? (
+                <>
+                  Open the
+                  <br />
+                  <em>Observatory.</em>
+                </>
+              ) : (
+                <>
+                  Prepare for
+                  <br />
+                  <em>departure.</em>
+                </>
+              )}
+            </h1>
+            <p>
+              {practice
+                ? "Take your time. Every correct answer earns 60 practice points."
+                : "You have seven chances to remember something unexpected. A rarer correct answer takes you further."}
+            </p>
+            <dl className="launch-stats">
+              <div>
+                <dt>Rounds</dt>
+                <dd>07</dd>
+              </div>
+              <div>
+                <dt>Response window</dt>
+                <dd>
+                  {mission.duration ? `${mission.duration} s` : "Untimed"}
+                </dd>
+              </div>
+              <div>
+                <dt>{practice ? "Max practice points" : "Max propulsion"}</dt>
+                <dd>{maximum}</dd>
+              </div>
+            </dl>
+            <button
+              className="primary"
+              disabled={disabled}
+              onClick={() => void dispatch({ type: "start", at: Date.now() })}
+            >
+              Begin expedition <span aria-hidden="true">↗</span>
+            </button>
           </div>
-          <button
-            className="primary"
-            disabled={disabled}
-            onClick={() => void dispatch({ type: "start", at: Date.now() })}
-          >
-            Begin expedition <span>↗</span>
-          </button>
-          <p className="fine-print">
-            {practice
-              ? "Every correct answer earns 60 practice points. Pass any question."
-              : "Rarity is estimated. Pass any question. There’s always another expedition."}
-          </p>
+          <figure className="briefing-ship">
+            <i aria-hidden="true" />
+            <Spacecraft id={ship.id} />
+            <figcaption>
+              {ship.name}
+              <span>{ship.role}</span>
+            </figcaption>
+          </figure>
         </div>
       ) : (
         <>
           <div
-            className="round-track"
+            className="round-track voyager-track"
             aria-label={`Round ${mission.index + 1} of 7`}
           >
             {mission.questionIds.map((id, i) => (
@@ -130,20 +178,66 @@ export default function MissionConsole({
             ))}
           </div>
           <span className="sr-only" role="status">
-            {mission.phase === "active" && seconds !== null && seconds <= 5
+            {active && seconds !== null && seconds <= 5
               ? "Five seconds or less remain in this round."
-              : ""}
+              : mission.phase === "reveal" && latest
+                ? `${resultLabels[latest.verdict][0]}. ${latest.score} ${practice ? "practice points" : "propulsion"}.${rarity ? ` ${rarity}.` : ""}`
+                : ""}
           </span>
-          <div className="game-layout">
+          <div className="game-layout voyager-game">
+            <aside
+              className="flight-telemetry voyager-telemetry"
+              aria-label="Expedition telemetry"
+            >
+              <div className="flight-instruments">
+                <div
+                  className="timer"
+                  role="timer"
+                  aria-label={
+                    active
+                      ? seconds === null
+                        ? "Untimed round"
+                        : `${seconds} seconds remaining`
+                      : "Round resolved"
+                  }
+                >
+                  <span>Remaining</span>
+                  <strong
+                    className={
+                      seconds !== null && seconds <= 5 ? "low-time" : ""
+                    }
+                  >
+                    {active ? (seconds === null ? "∞" : number(seconds)) : "—"}
+                    {active && seconds !== null && <small> sec</small>}
+                  </strong>
+                </div>
+                <div className="telemetry-score">
+                  <span>{practice ? "Practice score" : "Propulsion"}</span>
+                  <strong>
+                    {score}
+                    <small> / {maximum}</small>
+                  </strong>
+                </div>
+              </div>
+              <p className="flight-ship-name">{ship.name}</p>
+              <FlightJourney
+                ship={ship.id}
+                score={score}
+                max={maximum}
+                practice={practice}
+              />
+            </aside>
             <div className="question-console">
               <p className="eyebrow">
-                {number(mission.index + 1)} / 07{" "}
+                <span className="question-round">
+                  Round {number(mission.index + 1)} / 07
+                </span>{" "}
                 <span className="category-tag">{current.category}</span>
               </p>
               <h1 ref={heading} tabIndex={-1}>
                 {current.prompt}
               </h1>
-              {mission.phase === "active" ? (
+              {active ? (
                 <>
                   <p className="question-hint" id="question-hint">
                     {current.hint}
@@ -158,15 +252,16 @@ export default function MissionConsole({
                         autoComplete="off"
                         autoCorrect="off"
                         spellCheck={false}
+                        enterKeyHint="send"
                         maxLength={120}
                         value={answer}
-                        onChange={(e) => {
-                          setAnswer(e.target.value);
+                        onChange={(event) => {
+                          setAnswer(event.target.value);
                           setNotice("");
                         }}
                         aria-describedby="question-hint answer-notice"
                         disabled={disabled}
-                        placeholder="Think beyond the obvious…"
+                        placeholder="Enter an answer"
                       />
                       <button
                         className="input-submit"
@@ -178,7 +273,6 @@ export default function MissionConsole({
                       </button>
                     </div>
                     <div className="answer-controls">
-                      <span>ENTER TO TRANSMIT</span>
                       <button
                         className="text-button"
                         type="button"
@@ -205,27 +299,58 @@ export default function MissionConsole({
                 </>
               ) : (
                 latest && (
-                  <div className="reveal" aria-live="polite">
-                    <p
-                      className={`eyebrow ${latest.verdict === "valid" ? "success-text" : ""}`}
-                    >
-                      {latest.verdict === "valid"
-                        ? "ANSWER CONFIRMED"
-                        : latest.verdict === "timeout"
-                          ? "WINDOW CLOSED"
-                          : latest.verdict === "passed"
-                            ? "QUESTION PASSED"
-                            : "OUTSIDE THE ANSWER SET"}
-                    </p>
+                  <div
+                    key={mission.index}
+                    className="reveal voyager-reveal"
+                    data-tone={rarity?.toLowerCase() ?? latest.verdict}
+                  >
+                    {rarity === "Quasar" && (
+                      <svg
+                        className="quasar-burst"
+                        viewBox="0 0 280 160"
+                        aria-hidden="true"
+                      >
+                        <g fill="none" stroke="currentColor">
+                          <ellipse
+                            cx="144"
+                            cy="82"
+                            rx="114"
+                            ry="34"
+                            transform="rotate(-20 144 82)"
+                          />
+                          <ellipse
+                            cx="144"
+                            cy="82"
+                            rx="88"
+                            ry="25"
+                            transform="rotate(-20 144 82)"
+                            opacity=".5"
+                          />
+                          <path
+                            d="M131 130 155 30m-29 72 31-42M98 83h91"
+                            opacity=".7"
+                          />
+                        </g>
+                      </svg>
+                    )}
+                    <div className="reveal-heading">
+                      <span className="reveal-mark" aria-hidden="true">
+                        {rarity
+                          ? tierMarks[rarity]
+                          : resultLabels[latest.verdict][1]}
+                      </span>
+                      <p className="eyebrow">
+                        {resultLabels[latest.verdict][0]}
+                      </p>
+                    </div>
                     <div className="reveal-main">
                       <h2>
-                        {latest.entityId
-                          ? current.answers.find(
-                              (a) => a.id === latest.entityId,
-                            )?.name
-                          : latest.verdict === "invalid"
+                        {matchedAnswer?.name ??
+                          (latest.verdict === "invalid"
                             ? latest.answer
-                            : "On to the next horizon."}
+                            : latest.verdict === "timeout"
+                              ? "Time expired."
+                              : "Ready for the next question.")}
                       </h2>
                       <strong>+{latest.score}</strong>
                     </div>
@@ -235,42 +360,61 @@ export default function MissionConsole({
                         : latest.reason}
                     </p>
                     {latest.verdict === "valid" && (
-                      <p className="rarity-label">
-                        {current.answers.some(
-                          (a) =>
-                            a.id === latest.entityId &&
-                            hasRarityEstimate(a, current.answers),
-                        )
-                          ? rarityTierLabel(
-                              latest.score,
-                              mission.contentVersion === "content-3" ||
-                                mission.contentVersion === "content-4",
-                            )
-                          : "Unranked"}{" "}
-                        <span>
-                          {current.rarity?.eligible === false
-                            ? "PRACTICE POINTS"
-                            : "ESTIMATED RARITY"}
-                          {latest.method === "fuzzy"
-                            ? " · SPELLING CORRECTED"
-                            : ""}
-                        </span>
-                      </p>
-                    )}
-                    {latest.verdict === "valid" &&
-                      matchedAnswer &&
-                      !hasRarityEstimate(matchedAnswer, current.answers) && (
-                        <p className="fine-print">
-                          {practice
-                            ? "Every correct Observatory answer earns 60 practice points."
-                            : "This answer earns a neutral 60 points because its rarity is uncertain."}
+                      <>
+                        <p className="rarity-label">
+                          {rarity ?? "Unranked"}{" "}
+                          <span>
+                            {practice ? "PRACTICE POINTS" : "ESTIMATED RARITY"}
+                            {latest.method === "fuzzy"
+                              ? " · SPELLING CORRECTED"
+                              : ""}
+                          </span>
                         </p>
-                      )}
-                    {latest.verdict === "valid" && current.rarity?.eligible && (
-                      <p className="fine-print">
-                        {current.rarity.reason} Editorial estimate.
-                      </p>
+                        {practice ? (
+                          <p className="fine-print">
+                            Every correct Observatory answer earns 60 practice
+                            points.
+                          </p>
+                        ) : rarity ? (
+                          <p className="fine-print">
+                            {current.rarity?.reason ?? current.priorRationale}{" "}
+                            Editorial estimate.
+                          </p>
+                        ) : (
+                          <p className="fine-print">
+                            This answer earns a neutral 60 points because its
+                            rarity is uncertain.
+                          </p>
+                        )}
+                        {!practice && (
+                          <p className="reveal-destination">
+                            {destination(score).name} · {score}/700 propulsion
+                          </p>
+                        )}
+                      </>
                     )}
+                    <div className="reveal-actions">
+                      <button
+                        className="primary"
+                        onClick={() =>
+                          void dispatch({ type: "next", at: Date.now() })
+                        }
+                        disabled={disabled}
+                      >
+                        {completeRound
+                          ? "View expedition report"
+                          : "Next question"}{" "}
+                        <span aria-hidden="true">→</span>
+                      </button>
+                      <a
+                        className="source"
+                        href={current.source.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {current.source.title} ↗
+                      </a>
+                    </div>
                     <details>
                       <summary>
                         Explore all {current.answers.length} valid answers
@@ -284,30 +428,10 @@ export default function MissionConsole({
                         ))}
                       </div>
                     </details>
-                    <a
-                      className="source"
-                      href={current.source.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {current.source.title} ↗
-                    </a>
-                    <button
-                      className="primary"
-                      onClick={() =>
-                        void dispatch({ type: "next", at: Date.now() })
-                      }
-                      disabled={disabled}
-                    >
-                      {mission.index === 6
-                        ? "View expedition report"
-                        : "Next question"}{" "}
-                      <span>→</span>
-                    </button>
                   </div>
                 )
               )}
-              {playtestMode === "calibration" && mission.phase === "active" && (
+              {playtestMode === "calibration" && active && (
                 <Playtest key={mission.index} mission={mission} calibration />
               )}
               {playtestMode === "feedback" && mission.phase === "reveal" && (
@@ -318,64 +442,6 @@ export default function MissionConsole({
                 />
               )}
             </div>
-            <aside
-              className="flight-telemetry"
-              aria-label="Expedition telemetry"
-            >
-              <div
-                className="timer"
-                role="timer"
-                aria-label={
-                  mission.phase === "active"
-                    ? seconds === null
-                      ? "Untimed round"
-                      : `${seconds} seconds remaining`
-                    : "Round resolved"
-                }
-              >
-                <span>RESPONSE WINDOW</span>
-                <strong
-                  className={seconds !== null && seconds <= 5 ? "low-time" : ""}
-                >
-                  {mission.phase === "active"
-                    ? seconds === null
-                      ? "∞"
-                      : number(seconds)
-                    : "—"}
-                  <small>
-                    {seconds !== null && mission.phase === "active"
-                      ? "SEC"
-                      : ""}
-                  </small>
-                </strong>
-              </div>
-              <div className="telemetry-score">
-                <span>TOTAL PROPULSION</span>
-                <strong>
-                  {score}
-                  <small>/ {missionMaxScore(mission)}</small>
-                </strong>
-              </div>
-              <div className="mini-route">
-                <div className="route-line">
-                  <i style={{ height: `${progress(score) * 100}%` }} />
-                </div>
-                {DESTINATIONS.map((d) => (
-                  <div
-                    key={d.name}
-                    className={score >= d.threshold ? "reached" : ""}
-                  >
-                    <i />
-                    <span>{d.name}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="fine-print">
-                A fictional flight path.
-                <br />
-                Real knowledge powers it.
-              </p>
-            </aside>
           </div>
         </>
       )}

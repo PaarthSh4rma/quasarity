@@ -35,3 +35,9 @@ Run `npm run data:build` and verify there is no drift in the generated content a
 Run `npm run check`, `python3 -m pytest tools`, `black --check tools/knowledge`, `npm run data:build`, `npm run build`, and `npm run test:e2e`. The new cases check Wikimedia cache replay, identity mapping, sparse observations, contextual anchors, pack gates, the content-3 save boundary, production feedback export and pre-reveal calibration.
 
 Reproduce the sequential sampler benchmark with `TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx tools/knowledge/nursery-simulate.ts`. Follow the separate [human review protocol](review/nursery-playtest.md) for voluntary observations.
+
+## VOYAGER
+
+Run the existing offline validation/build pipeline and `npm run test:e2e`. `QUASARITY_CROSS_BROWSERS=1 npm run test:e2e` adds the local Firefox desktop and mobile WebKit walkthroughs once the matching Playwright browsers are installed. The shortened 320 × 438 viewport test checks the answer input and focus during a simulated keyboard resize.
+
+The two-version screenshots use `node tools/qa/voyager-capture.mjs before|after` against the corresponding production export. Serve baseline and current production exports in isolation on ports 4187 and 4189 and run `node tools/qa/voyager-performance.mjs /path/to/baseline-export` to repeat the mobile comparison.

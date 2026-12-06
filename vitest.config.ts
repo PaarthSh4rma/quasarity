@@ -9,6 +9,7 @@ export default defineConfig({
         "scoring-engine",
         "question-engine",
         "game-engine",
+        "career-engine",
         "shared",
       ].map((name) => [
         `@outlier/${name}`,

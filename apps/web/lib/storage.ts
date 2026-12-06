@@ -6,16 +6,31 @@ import {
   totalScore,
   isObservatory,
   type Mission,
+  ShipIdSchema,
 } from "@outlier/game-engine";
 import {
   canonicalEntity,
   LEGACY_ENTITY_MAP,
   questionById,
 } from "@outlier/question-engine";
+import {
+  archiveFlights,
+  awardFlight,
+  backfillCareer,
+  CareerSchema,
+  freshCareer,
+  shipUnlocked,
+} from "@outlier/career-engine";
 export const PlayerSchema = z.object({
-  schemaVersion: z.literal(2),
+  schemaVersion: z.literal(3),
   revision: z.number().int().nonnegative(),
-  settings: z.object({ untimed: z.boolean(), reducedMotion: z.boolean() }),
+  settings: z.object({
+    untimed: z.boolean(),
+    reducedMotion: z.boolean(),
+    sound: z.boolean(),
+  }),
+  selectedShip: ShipIdSchema,
+  career: CareerSchema,
   mission: MissionSchema.nullable(),
   history: z.array(MissionSchema).max(50),
   discoveries: z.record(
@@ -44,9 +59,11 @@ export const PlayerSchema = z.object({
 export type Player = z.infer<typeof PlayerSchema>;
 export function freshPlayer(): Player {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     revision: 0,
-    settings: { untimed: false, reducedMotion: false },
+    settings: { untimed: false, reducedMotion: false, sound: false },
+    selectedShip: "pathfinder",
+    career: freshCareer(),
     mission: null,
     history: [],
     discoveries: {},
@@ -54,6 +71,28 @@ export function freshPlayer(): Player {
     bestScore: 0,
   };
 }
+const LegacyPlayerSchema = PlayerSchema.omit({
+  career: true,
+  selectedShip: true,
+}).extend({
+  schemaVersion: z.literal(2),
+  settings: PlayerSchema.shape.settings.omit({ sound: true }),
+});
+
+function migrateVersionTwo(raw: unknown): Player {
+  const legacy = LegacyPlayerSchema.parse(raw);
+  legacy.history.forEach(parseMission);
+  if (legacy.history.some((mission) => mission.phase !== "complete"))
+    throw new Error("Incomplete history");
+  return {
+    ...legacy,
+    schemaVersion: 3,
+    settings: { ...legacy.settings, sound: false },
+    selectedShip: "pathfinder",
+    career: backfillCareer(legacy.history),
+  };
+}
+
 export function parsePlayer(raw: unknown): Player {
   if (
     typeof raw === "object" &&
@@ -67,7 +106,7 @@ export function parsePlayer(raw: unknown): Player {
       .parse(raw);
     return {
       ...freshPlayer(),
-      settings: { untimed: v.untimed, reducedMotion: false },
+      settings: { untimed: v.untimed, reducedMotion: false, sound: false },
     };
   }
   if (
@@ -76,7 +115,7 @@ export function parsePlayer(raw: unknown): Player {
     "schemaVersion" in raw &&
     raw.schemaVersion === 1
   ) {
-    const oldSchema = PlayerSchema.extend({
+    const oldSchema = LegacyPlayerSchema.extend({
       schemaVersion: z.literal(1),
       discoveries: z.record(
         z.string(),
@@ -114,7 +153,14 @@ export function parsePlayer(raw: unknown): Player {
       legacyDiscoveryRecords: old.discoveries,
     });
   }
-  const p = PlayerSchema.parse(raw);
+  const source =
+    typeof raw === "object" &&
+    raw !== null &&
+    "schemaVersion" in raw &&
+    raw.schemaVersion === 2
+      ? migrateVersionTwo(raw)
+      : raw;
+  const p = PlayerSchema.parse(source);
   if (p.mission) parseMission(p.mission);
   p.history.forEach((m) => {
     parseMission(m);
@@ -133,6 +179,8 @@ export function parsePlayer(raw: unknown): Player {
       throw new Error("Unknown discovery");
   }
   p.exposed.forEach((id) => questionById(id));
+  if (!shipUnlocked(p.career, p.selectedShip))
+    throw new Error("Selected vessel is locked");
   return p;
 }
 export function recordMission(player: Player, mission: Mission): Player {
@@ -147,16 +195,25 @@ export function recordMission(player: Player, mission: Mission): Player {
         originalEntityId: r.entityId,
       };
   const completed = mission.phase === "complete";
-  const history = completed
-    ? [mission, ...player.history.filter((m) => m.id !== mission.id)].slice(
-        0,
-        50,
-      )
+  const isNew =
+    completed &&
+    !player.history.some((flight) => flight.id === mission.id) &&
+    !Object.hasOwn(player.career.archivedMissions, mission.id);
+  const history = isNew
+    ? [mission, ...player.history].slice(0, 50)
     : player.history;
+  const career = isNew
+    ? awardFlight(
+        archiveFlights(player.career, player.history.slice(49)),
+        history,
+        mission,
+      )
+    : player.career;
   return {
     ...player,
     mission,
     history,
+    career,
     discoveries,
     exposed: [
       ...player.exposed.filter(
