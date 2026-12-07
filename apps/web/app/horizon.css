@@ -1,0 +1,58 @@
+.horizon-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+.horizon-entry button {
+  min-height: 44px;
+}
+.daily-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+.daily-list li {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ship-line);
+}
+.daily-list li p {
+  color: #bcc6d9;
+  margin: 0.35rem 0 0;
+}
+.horizon-panel {
+  margin: 1.2rem 0;
+  border-top: 1px solid var(--ship-line);
+  padding: 1rem 0;
+}
+.horizon-panel label,
+.horizon-panel input {
+  display: block;
+}
+.horizon-panel input:not([type="file"]) {
+  width: min(100%, 34rem);
+  min-height: 44px;
+  background: #101827;
+  border: 1px solid #677694;
+  color: #f4f2fb;
+  padding: 0.5rem;
+  margin: 0.5rem 0;
+}
+.wormhole-view .horizon-panel p {
+  color: #c4cddd;
+}
+
+@media (max-width: 410px) {
+  .daily-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .horizon-entry .secondary {
+    flex: 1 0 100%;
+  }
+}

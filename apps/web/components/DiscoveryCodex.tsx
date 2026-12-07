@@ -7,6 +7,7 @@ import {
 import { isObservatory } from "@outlier/game-engine";
 import {
   canonicalEntity,
+  hasContent,
   LEGACY_ENTITY_MAP,
   QUESTIONS,
   questionById,
@@ -15,10 +16,6 @@ import { normalize } from "@outlier/shared";
 import type { Player } from "../lib/storage";
 import { date } from "../lib/format";
 
-const availableCount = new Set(
-  QUESTIONS.flatMap((q) => q.answers.map((a) => a.id)),
-).size;
-const sourceCategories = [...new Set(QUESTIONS.map((q) => q.category))].sort();
 const ranks = [
   "Common",
   "Uncommon",
@@ -42,6 +39,12 @@ export default function DiscoveryCodex({
   go: (screen: "home" | "mission") => void;
   hasFlight: boolean;
 }) {
+  const availableCount = new Set(
+    QUESTIONS.flatMap((q) => q.answers.map((a) => a.id)),
+  ).size;
+  const sourceCategories = [
+    ...new Set(QUESTIONS.map((q) => q.category)),
+  ].sort();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [rarity, setRarity] = useState("");
@@ -52,21 +55,26 @@ export default function DiscoveryCodex({
   const list = useRef<HTMLUListElement>(null);
   const entries = useMemo(
     () =>
-      Object.entries(player.discoveries).map(([id, record]) => {
-        const question = questionById(record.questionId, record.contentVersion);
-        const answer = question.answers.find(
-          (a) => a.id === (record.originalEntityId ?? id),
-        )!;
-        const best = career.discoveries[id] ?? 0;
-        return {
-          id,
-          record,
-          question,
-          answer,
-          best,
-          tier: best ? answerTier(best) : "Unranked",
-        };
-      }),
+      Object.entries(player.discoveries)
+        .filter(([, record]) => hasContent(record.contentVersion))
+        .map(([id, record]) => {
+          const question = questionById(
+            record.questionId,
+            record.contentVersion,
+          );
+          const answer = question.answers.find(
+            (a) => a.id === (record.originalEntityId ?? id),
+          )!;
+          const best = career.discoveries[id] ?? 0;
+          return {
+            id,
+            record,
+            question,
+            answer,
+            best,
+            tier: best ? answerTier(best) : "Unranked",
+          };
+        }),
     [player.discoveries, career.discoveries],
   );
   const active = entries.find((item) => item.id === selected);

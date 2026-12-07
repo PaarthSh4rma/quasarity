@@ -28,12 +28,12 @@ export default defineConfig({
       ? [
           {
             name: "desktop-firefox",
-            testMatch: /voyager.cross.spec.ts/,
+            testMatch: /(?:voyager.cross|horizon).spec.ts/,
             use: { ...devices["Desktop Firefox"] },
           },
           {
             name: "mobile-webkit",
-            testMatch: /voyager.cross.spec.ts/,
+            testMatch: /(?:voyager.cross|horizon).spec.ts/,
             use: { ...devices["iPhone 13"] },
           },
         ]

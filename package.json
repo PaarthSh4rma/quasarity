@@ -1,14 +1,14 @@
 {
   "name": "quasarity",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
   },
   "scripts": {
-    "predev": "python3 -m tools.knowledge.publish --dev",
+    "predev": "python3 -m tools.knowledge.publish --dev && node tools/horizon/content.mjs --dev",
     "dev": "next dev apps/web",
-    "build": "npm run data:validate && next build apps/web && python3 -m tools.knowledge.publish && node tools/security/headers.mjs",
+    "build": "npm run data:validate && next build apps/web && python3 -m tools.knowledge.publish && node tools/horizon/content.mjs && node tools/horizon/pwa.mjs && node tools/security/headers.mjs",
     "start": "npm run preview",
     "preview": "python3 tools/preview.py",
     "typecheck": "tsc --noEmit -p apps/web/tsconfig.json",

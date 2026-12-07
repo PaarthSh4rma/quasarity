@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "QUASARITY",
+  "short_name": "QUASARITY",
+  "description": "A seven-round knowledge expedition into deep space.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "icons": [
+    { "src": "/icons/quasarity-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/quasarity-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/quasarity-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

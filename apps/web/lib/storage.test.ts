@@ -38,7 +38,7 @@ it("migrates v1 discoveries while retaining the full original discovery record",
     },
   };
   const migrated = parsePlayer(old);
-  expect(migrated.schemaVersion).toBe(3);
+  expect(migrated.schemaVersion).toBe(4);
   expect(migrated.discoveries["planet:earth"].originalEntityId).toBe(
     "rocky-worlds:0",
   );

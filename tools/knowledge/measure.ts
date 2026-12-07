@@ -1,3 +1,4 @@
+import "../../packages/question-engine/src/eager-content";
 import { performance } from "node:perf_hooks";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gzipSync, brotliCompressSync } from "node:zlib";

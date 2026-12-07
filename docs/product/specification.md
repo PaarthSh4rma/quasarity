@@ -813,3 +813,8 @@ Report honestly on what was achieved.
 We are building something intended to last.
 
 Build accordingly.
+## HORIZON delivery and external testing
+
+Daily Expeditions use an append-only UTC schedule and retain the original question order, timer and scoring rules. The Daily archive keeps first completions and replay bests. Wormhole links reproduce the original order and carry only an unverified reference score. Offline play becomes available after the current release and question bank are cached. Settings offers a validated import preview before local replacement.
+
+Development, factual review, founder testing and automated verification remain internal until V1.0 Odyssey — Founders’ Edition. Authorization for that release governs the first external human playtesting. Playtest feedback and first-answer calibration remain available on-device.

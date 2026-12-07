@@ -10,7 +10,21 @@ type Props = {
   disabled: boolean;
   launch: () => Promise<void>;
   practice: () => Promise<void>;
-  go: (screen: "mission" | "atlas" | "hangar" | "codex" | "profile") => void;
+  daily: () => void;
+  today: string | null;
+  dailyDone: boolean;
+  offlineReady: boolean;
+  go: (
+    screen:
+      | "mission"
+      | "atlas"
+      | "hangar"
+      | "codex"
+      | "profile"
+      | "daily"
+      | "wormhole"
+      | "settings",
+  ) => void;
   updateSettings: (settings: Player["settings"]) => Promise<void>;
   heading: Ref<HTMLHeadingElement>;
 };
@@ -22,6 +36,10 @@ export default function LaunchControl({
   disabled,
   launch,
   practice,
+  daily,
+  today,
+  dailyDone,
+  offlineReady,
   go,
   updateSettings,
   heading,
@@ -69,7 +87,39 @@ export default function LaunchControl({
               </button>
             )}
           </div>
-          <p className="action-note">Seven rounds · Free and unlimited</p>
+          <p className="action-note">
+            Free Exploration · Seven rounds · Unlimited
+          </p>
+          <div className="horizon-entry">
+            <button
+              className="secondary"
+              disabled={disabled || hasFlight || !today}
+              onClick={daily}
+            >
+              {dailyDone ? "Replay Daily Expedition" : "Daily Expedition"}
+            </button>
+            <button
+              className="text-button"
+              disabled={!player}
+              onClick={() => go("daily")}
+            >
+              Daily archive
+            </button>
+            <button
+              className="text-button"
+              disabled={!player}
+              onClick={() => go("wormhole")}
+            >
+              Wormhole
+            </button>
+            <button
+              className="text-button"
+              disabled={!player}
+              onClick={() => go("settings")}
+            >
+              {offlineReady ? "Offline ready" : "Offline & installation"}
+            </button>
+          </div>
         </div>
         <button
           className="craft-callout"

@@ -1,12 +1,19 @@
 import { z } from "zod";
 import {
   isObservatory,
+  careerEligible,
   ShipIdSchema,
   totalScore,
   type Mission,
   type ShipId,
 } from "@outlier/game-engine";
-import { LEGACY_ENTITY_MAP, questionById } from "@outlier/question-engine";
+import {
+  hasContent,
+  historicalRanked,
+  LEGACY_ENTITY_MAP,
+  questionById,
+  questionCategory,
+} from "@outlier/question-engine";
 import { hasRarityEstimate, rarityTier } from "@outlier/scoring-engine";
 
 const count = z.number().int().nonnegative();
@@ -256,6 +263,15 @@ export function roundRarity(
   result: Mission["results"][number],
 ) {
   if (isObservatory(mission) || result.verdict !== "valid") return null;
+  if (!hasContent(mission.contentVersion))
+    return result.entityId &&
+      historicalRanked(
+        result.questionId,
+        result.entityId,
+        mission.contentVersion,
+      )
+      ? answerTier(result.score)
+      : null;
   const q = questionById(result.questionId, mission.contentVersion);
   const answer = q.answers.find((a) => a.id === result.entityId);
   return answer && hasRarityEstimate(answer, q.answers)
@@ -264,7 +280,11 @@ export function roundRarity(
 }
 
 function includeFlight(totals: CareerTotals, mission: Mission) {
-  if (mission.phase !== "complete") return;
+  if (
+    mission.phase !== "complete" ||
+    (!isObservatory(mission) && !careerEligible(mission))
+  )
+    return;
   const correct = mission.results.filter((r) => r.verdict === "valid").length;
   if (isObservatory(mission)) {
     totals.observatory.flights++;
@@ -278,8 +298,9 @@ function includeFlight(totals: CareerTotals, mission: Mission) {
   totals.best = Math.max(totals.best, points);
   if (correct === 7) totals.perfect++;
   for (const round of mission.results) {
-    const q = questionById(round.questionId, mission.contentVersion);
-    const category = (totals.categories[q.category] ??= {
+    const subject = questionCategory(round.questionId, mission.contentVersion);
+    if (!subject) throw new Error("Flight category unavailable");
+    const category = (totals.categories[subject] ??= {
       faced: 0,
       correct: 0,
       ranked: 0,
@@ -331,7 +352,12 @@ export function archiveFlights(career: Career, evicted: readonly Mission[]) {
 
 function recordAwards(career: Career, totals: CareerTotals, flight: Mission) {
   const lastRound = flight.results.at(-1);
-  if (!lastRound || isObservatory(flight) || flight.phase !== "complete")
+  if (
+    !lastRound ||
+    isObservatory(flight) ||
+    !careerEligible(flight) ||
+    flight.phase !== "complete"
+  )
     return career;
   const record = {
     definitionVersion: 1 as const,

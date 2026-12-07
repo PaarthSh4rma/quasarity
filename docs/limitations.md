@@ -1,4 +1,12 @@
-# Known limitations — QUASARITY V0.3 VOYAGER
+# Known limitations — QUASARITY V0.4 HORIZON
+
+- Official Daily challenges start on 2026-12-07. Offline date selection follows the device’s UTC clock. A clock error can change which date is offered, while a started flight keeps its pinned identity.
+- Daily, Wormhole and imported scores are local records. Older career aggregates can be checked for consistency after rounds have left the visible history. The lost underlying records cannot be reconstructed.
+- Offline readiness depends on browser cache retention. Full historical questions are cached only after use. Reconnect when an original historical bundle is unavailable. Installation UI depends on browser and platform.
+- Raw and gzip cold launch are below three seconds in the recorded mobile lab. Transfer fell 85.8% raw and 32.4% with HTTP gzip, leaving the gzip transfer target open.
+- Physical installation, real-device Safari, assistive-technology walkthroughs and field performance are pending. Founder testing and factual review can continue internally. V1.0 Odyssey — Founders’ Edition is the first authorized external human playtesting release.
+
+## Historical VOYAGER limitations
 
 - Upgraded devices can backfill career progress from the completed flights that survive in the earlier 50-flight log. Older missing records are unavailable. New schema-3 completions contribute to lifetime statistics after leaving the visible log.
 - The Codex keeps a permanent first-discovery record and a best ranked result. Its encounter list reflects the retained flight history and current flight. Category comparisons are local and require ten resolved flagship rounds before indicating a strength.

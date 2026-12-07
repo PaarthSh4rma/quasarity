@@ -1,6 +1,14 @@
 # Changelog
 
 
+## V0.4 HORIZON
+
+- Added UTC Daily Expeditions, a replayable Daily archive, and spoiler-free Wormhole links.
+- Separated application JavaScript from immutable current and historical question packs.
+- Added installable offline play, integrity-checked service worker releases, and an update prompt that respects active flights and other open tabs.
+- Added validated local backup import with an explicit replacement preview and concurrent-tab protection.
+- Preserved the existing bank, local calibration and prior playtest observation exports.
+
 ## 0.3.0 VOYAGER
 
 - Add a career Star Atlas, four original cosmetic spacecraft, nine mission patches, a searchable Discovery Codex and a personal knowledge profile.

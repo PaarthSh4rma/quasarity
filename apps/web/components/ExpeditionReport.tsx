@@ -27,7 +27,8 @@ type Props = {
   hasFlight: boolean;
   launch: () => Promise<void>;
   go: (screen: "mission") => void;
-  copyReport: (m: Mission) => Promise<void>;
+  copyReport: (m: Mission, clipboard?: boolean) => Promise<void>;
+  replay: (m: Mission) => void;
   share: string;
 };
 export default function ExpeditionReport({
@@ -39,6 +40,7 @@ export default function ExpeditionReport({
   launch,
   go,
   copyReport,
+  replay,
   share,
 }: Props) {
   const points = totalScore(m);
@@ -115,6 +117,31 @@ export default function ExpeditionReport({
           </strong>
         </div>
       </div>
+      {m.challenge?.kind === "wormhole" && (
+        <section className="horizon-panel">
+          <h2>Wormhole comparison</h2>
+          <p>
+            Your flight · {points}/700 propulsion · {valid.length}/7 correct
+          </p>
+          <p>
+            Shared result · {m.challenge.reference.score}/700 propulsion ·{" "}
+            {m.challenge.reference.correct}/7 correct
+          </p>
+          <p>The shared result is unverified and self-reported.</p>
+        </section>
+      )}
+      {m.challenge?.kind === "daily" && (
+        <section className="horizon-panel">
+          <h2>
+            {m.challenge.replay ? "Daily replay" : "First daily completion"}
+          </h2>
+          <p>
+            {m.challenge.day} UTC · First score{" "}
+            {player.daily[m.challenge.day]?.first.score}/700 · Personal best{" "}
+            {player.daily[m.challenge.day]?.best.score}/700
+          </p>
+        </section>
+      )}
       {!practice && (
         <div
           className="report-rarity-summary"
@@ -177,6 +204,23 @@ export default function ExpeditionReport({
         <button className="secondary" onClick={() => void copyReport(m)}>
           Share flight report ↗
         </button>
+        {!practice && m.mode === "explore" && (
+          <button
+            className="secondary"
+            onClick={() => void copyReport(m, true)}
+          >
+            Copy Wormhole link
+          </button>
+        )}
+        {m.challenge && (
+          <button
+            className="secondary"
+            disabled={disabled || hasFlight}
+            onClick={() => replay(m)}
+          >
+            Replay challenge
+          </button>
+        )}
       </div>
       {hasFlight && (
         <button className="text-button" onClick={() => go("mission")}>

@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { ShipIdSchema } from "./ships";
+import {
+  ChallengeTag,
+  dailyDefinition,
+  dailyPlan,
+  verifyChallengePlan,
+  wormholeId,
+  type ChallengePlan,
+} from "./challenges";
+export * from "./challenges";
 export { ShipIdSchema, SHIP_IDS, type ShipId } from "./ships";
 import {
   CONTENT_VERSION,
@@ -14,6 +23,8 @@ import {
   BUNDLE,
   answerContext,
   contentBundle,
+  hasContent,
+  questionCategory,
 } from "@outlier/question-engine";
 export const ResultSchema = z.object({
   questionId: z.string(),
@@ -29,6 +40,7 @@ export const MissionSchema = z.object({
   id: z.string(),
   seed: z.string(),
   shipId: ShipIdSchema.optional(),
+  challenge: ChallengeTag.optional(),
   contentVersion: ContentVersionSchema,
   contentChecksum: z.string().length(64).optional(),
   compositionVersion: z.string().optional(),
@@ -78,6 +90,43 @@ export function createMission(
     startedAt: at,
   };
 }
+export function createChallengeMission(
+  id: string,
+  at: number,
+  plan: ChallengePlan,
+  challenge: NonNullable<Mission["challenge"]>,
+): Mission {
+  const verified = verifyChallengePlan(plan);
+  return {
+    id,
+    seed: challenge.id,
+    challenge,
+    contentVersion: verified.content,
+    contentChecksum:
+      verified.content === "content-1" ? undefined : verified.checksum,
+    compositionVersion:
+      verified.content === "content-1" ? undefined : verified.composition,
+    rulesetVersion:
+      verified.content === "content-1" ? undefined : verified.rules,
+    scoringVersion: verified.scoring,
+    phase: "briefing",
+    mode: "explore",
+    duration: verified.duration,
+    questionIds: verified.order,
+    index: 0,
+    deadline: null,
+    results: [],
+    startedAt: at,
+  };
+}
+
+export function careerEligible(mission: Mission) {
+  return (
+    !mission.challenge ||
+    (mission.challenge.kind === "daily" && !mission.challenge.replay)
+  );
+}
+
 export function roundToken(m: Mission) {
   return `${m.id}:${m.index}`;
 }
@@ -135,12 +184,14 @@ export function transition(m: Mission, event: Event): Mission {
   };
   return { ...m, phase: "reveal", deadline: null, results: [...m.results, r] };
 }
-export function parseMission(value: unknown): Mission {
+export function parseMission(value: unknown, deferred = false): Mission {
   const m = MissionSchema.parse(value);
+  const indexed = deferred && !hasContent(m.contentVersion);
   const unique = new Set(m.questionIds);
   if (unique.size !== 7) throw new Error("Repeated questions");
-  m.questionIds.forEach((id) => questionById(id, m.contentVersion));
-  const pinned = contentBundle(m.contentVersion);
+  if (m.questionIds.some((id) => !questionCategory(id, m.contentVersion)))
+    throw new Error("Unknown mission question");
+  const pinned = indexed ? null : contentBundle(m.contentVersion);
   if (pinned && m.contentChecksum !== pinned.checksum)
     throw new Error("Mission content checksum mismatch");
   if (
@@ -151,6 +202,7 @@ export function parseMission(value: unknown): Mission {
   )
     throw new Error("Unknown mission rules");
   if (
+    !indexed &&
     (m.contentVersion === "content-3" || m.contentVersion === "content-4") &&
     m.questionIds.some(
       (id) =>
@@ -159,6 +211,40 @@ export function parseMission(value: unknown): Mission {
     )
   )
     throw new Error("Mission question does not match mode eligibility");
+  if (m.challenge) {
+    if (m.mode !== "explore" || m.seed !== m.challenge.id)
+      throw new Error("Challenge mission configuration mismatch");
+    if (m.challenge.kind === "daily") {
+      const definition = dailyDefinition(m.challenge.day);
+      if (
+        definition.id !== m.challenge.id ||
+        definition.content !== m.contentVersion ||
+        m.duration !== 25 ||
+        (!indexed &&
+          dailyPlan(m.challenge.day).order.some(
+            (id, i) => id !== m.questionIds[i],
+          ))
+      )
+        throw new Error("Daily mission differs from its official manifest");
+    } else if (!indexed) {
+      const bundle = contentBundle(m.contentVersion);
+      const plan = verifyChallengePlan({
+        version: 1,
+        content: m.contentVersion,
+        checksum:
+          bundle?.checksum ??
+          "af45edcf45d54d1aef85724bb60f784637005459d084ce9aac690e3753fb7b14",
+        rules: bundle?.rulesetVersion ?? "legacy-1",
+        composition: bundle?.compositionVersion ?? "legacy-1",
+        scoring: m.scoringVersion,
+        duration: m.duration,
+        mode: m.mode,
+        order: m.questionIds,
+      });
+      if (wormholeId(plan) !== m.challenge.id)
+        throw new Error("Wormhole identity mismatch");
+    }
+  }
   const expected =
     m.phase === "complete" ? 7 : m.phase === "reveal" ? m.index + 1 : m.index;
   if (
@@ -171,8 +257,17 @@ export function parseMission(value: unknown): Mission {
     throw new Error("Invalid deadline");
   for (let i = 0; i < m.results.length; i++) {
     const r = m.results[i];
+    if (r.questionId !== m.questionIds[i]) throw new Error("Mismatched result");
+    if (indexed && r.verdict === "valid") {
+      if (!r.entityId) throw new Error("Missing valid answer");
+      continue;
+    }
+    if (indexed) {
+      if (r.score !== 0 || r.entityId !== null)
+        throw new Error("Invalid zero-score result");
+      continue;
+    }
     const q = questionById(m.questionIds[i], m.contentVersion);
-    if (r.questionId !== q.id) throw new Error("Mismatched result");
     const entity = q.answers.find((a) => a.id === r.entityId);
     if (r.verdict === "valid") {
       const v = validateAnswer(r.answer, q, answerContext(m.contentVersion));
@@ -201,6 +296,10 @@ export function missionMaxScore(mission: Mission) {
 }
 
 export function missionLabel(mission: Mission) {
+  if (mission.challenge?.kind === "daily")
+    return `Daily Expedition · ${mission.challenge.day}${mission.challenge.replay ? " · Replay" : ""}`;
+  if (mission.challenge?.kind === "wormhole")
+    return `Wormhole · ${mission.challenge.id}`;
   if (isObservatory(mission)) return "Observatory practice";
   if (mission.mode === "practice") return "Untimed practice";
   return mission.duration === null ? "Untimed expedition" : "25-second rounds";

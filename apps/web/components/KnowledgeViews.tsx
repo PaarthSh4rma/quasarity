@@ -1,4 +1,4 @@
-import { useState, type Ref } from "react";
+import { useState, type Ref, type ReactNode } from "react";
 import type { Player } from "../lib/storage";
 import { freshPlayer } from "../lib/storage";
 import {
@@ -88,6 +88,7 @@ export function SettingsView({
   exportObservations,
   commit,
   setNotice,
+  extraSettings,
 }: Base & {
   disabled: boolean;
   hasFlight: boolean;
@@ -96,6 +97,7 @@ export function SettingsView({
   exportObservations?: () => void;
   commit: (p: Player, reset?: boolean) => Promise<boolean>;
   setNotice: (notice: string) => void;
+  extraSettings?: ReactNode;
 }) {
   const [resetConfirm, setResetConfirm] = useState(false);
   return (
@@ -177,6 +179,7 @@ export function SettingsView({
             Export flight data ↗
           </button>
         </div>
+        {extraSettings}
         {exportObservations && (
           <div className="setting-row">
             <div>

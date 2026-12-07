@@ -271,7 +271,9 @@ test("settings exports valid player data and resets only after confirmation", as
     .getByRole("button", { name: "Reset device data", exact: true })
     .click();
   await page.getByRole("button", { name: "Confirm reset" }).click();
-  await expect(page.getByRole("status")).toHaveText("Device data reset.");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Device data reset." }),
+  ).toHaveText("Device data reset.");
   await page
     .getByRole("button", { name: "Discovery Codex", exact: true })
     .click();
@@ -385,9 +387,21 @@ test("content-1 progress migrates, resumes and reports its historical scoring", 
   await page.reload();
   await page.getByRole("button", { name: "Resume expedition" }).click();
   await expect(page.locator(".reveal-main h2")).toHaveText("Mercury");
+  const requests: string[] = [];
+  page.on("request", (request) =>
+    requests.push(new URL(request.url()).pathname),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Resume expedition" }),
+  ).toBeEnabled();
+  expect(requests.some((path) => /content-[123]\..+\.qz$/.test(path))).toBe(
+    false,
+  );
   await page.getByRole("button", { name: "Flight Log", exact: true }).click();
   await page.locator(".history-row").click();
   await expect(page.locator(".report-score strong")).toHaveText("700");
+  expect(requests.some((path) => /content-1\..+\.qz$/.test(path))).toBe(true);
   await expect(page.locator(".report-round")).toHaveCount(7);
   await page
     .getByRole("button", { name: "Discovery Codex", exact: true })

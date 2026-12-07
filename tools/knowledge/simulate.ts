@@ -1,3 +1,4 @@
+import "../../packages/question-engine/src/eager-content";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import {

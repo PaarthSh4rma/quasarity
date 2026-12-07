@@ -3,16 +3,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createMission,
+  createChallengeMission,
+  dailyPlan,
+  dailyDefinition,
+  DAILY_START,
+  utcDay,
+  createWormhole,
+  decodeWormhole,
+  encodeWormhole,
+  wormholeId,
+  verifyChallengePlan,
+  type Wormhole,
   roundToken,
   totalScore,
   missionMaxScore,
+  parseMission,
   isObservatory,
   transition,
   type Event,
   type Mission,
   type ShipId,
 } from "@outlier/game-engine";
-import { answerContext, questionById } from "@outlier/question-engine";
+import {
+  answerContext,
+  hasContent,
+  questionById,
+} from "@outlier/question-engine";
 import { validateAnswer } from "@outlier/answer-validator";
 import {
   freshPlayer,
@@ -31,10 +47,15 @@ import {
 import { destination } from "@outlier/scoring-engine";
 import DiscoveryCodex from "./DiscoveryCodex";
 import { Hangar, KnowledgeProfile, VoyagerAtlas } from "./CareerViews";
+import { ContentUnavailable, ensureContent } from "../lib/content";
 import { FlightAudio } from "../lib/flightAudio";
 import LaunchControl from "./LaunchControl";
 import MissionConsole from "./MissionConsole";
 import ExpeditionReport from "./ExpeditionReport";
+import { DailyArchive, WormholeView } from "./ChallengeViews";
+import { challengeInput, shareText } from "../lib/sharing";
+import { useOffline } from "../lib/offline";
+import { ImportControls, OfflineControls } from "./DataControls";
 import { exportPlaytest, type PlaytestMode } from "../lib/playtest";
 import { HistoryView, SettingsView } from "./KnowledgeViews";
 
@@ -46,7 +67,9 @@ type Screen =
   | "history"
   | "settings"
   | "hangar"
-  | "profile";
+  | "profile"
+  | "daily"
+  | "wormhole";
 
 export default function FlightApp() {
   const [player, setPlayer] = useState<Player | null>(null);
@@ -56,6 +79,7 @@ export default function FlightApp() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const [contentError, setContentError] = useState("");
   const [storageError, setStorageError] = useState("");
   const [memoryOnly, setMemoryOnly] = useState(false);
   const memory = useRef(false);
@@ -64,12 +88,15 @@ export default function FlightApp() {
   const [now, setNow] = useState(0);
   const [report, setReport] = useState<Mission | null>(null);
   const [share, setShare] = useState("");
+  const [wormhole, setWormhole] = useState<Wormhole | null>(null);
+  const [challengeMessage, setChallengeMessage] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const channel = useRef<BroadcastChannel | null>(null);
   const [audio] = useState(() => new FlightAudio());
   const [stale, setStale] = useState(false);
   const [offline, setOffline] = useState(false);
+  const offlineApp = useOffline();
 
   const adopt = useCallback((p: Player) => {
     playerRef.current = p;
@@ -123,8 +150,11 @@ export default function FlightApp() {
       })
       .catch((e) => {
         if (active) {
-          blocked.current = true;
-          setStorageError(e.message);
+          if (e instanceof ContentUnavailable) setContentError(e.message);
+          else {
+            blocked.current = true;
+            setStorageError(e.message);
+          }
         }
       });
     const interval = setInterval(() => setNow(Date.now()), 250);
@@ -149,12 +179,28 @@ export default function FlightApp() {
   }, [adopt]);
 
   useEffect(() => () => audio.close(), [audio]);
+  useEffect(() => {
+    const receive = () => {
+      if (!location.hash.startsWith("#wormhole=")) return;
+      setScreen("wormhole");
+      acceptWormhole(location.hash.slice("#wormhole=".length));
+    };
+    queueMicrotask(receive);
+    window.addEventListener("hashchange", receive);
+    return () => window.removeEventListener("hashchange", receive);
+  }, []);
 
   const mission = player?.mission;
   const dispatch = useCallback(
     async (event: Event) => {
       const p = playerRef.current;
-      if (!p?.mission || lock.current || blocked.current) return;
+      if (
+        !p?.mission ||
+        !hasContent(p.mission.contentVersion) ||
+        lock.current ||
+        blocked.current
+      )
+        return;
       const next = transition(p.mission, event);
       if (next === p.mission) return;
       if (p.settings.sound && event.type !== "tick") audio.prepare();
@@ -226,23 +272,113 @@ export default function FlightApp() {
       setNotice("Spacecraft assigned for your next expedition.");
   }
 
-  async function launch(mode: Mission["mode"] = "explore") {
+  async function startFlight(mission: Mission) {
     const p = playerRef.current;
-    if (!p || (p.mission && p.mission.phase !== "complete")) return;
-    const m = createMission(
-      crypto.randomUUID(),
-      Date.now(),
-      p.settings.untimed,
-      p.exposed,
-      mode,
-    );
-    if (await commit({ ...p, mission: { ...m, shipId: p.selectedShip } })) {
+    if (
+      !p ||
+      offlineApp.applying ||
+      (p.mission && p.mission.phase !== "complete")
+    )
+      return;
+    if (
+      await commit({ ...p, mission: { ...mission, shipId: p.selectedShip } })
+    ) {
       setScreen("mission");
       setAnswer("");
       setNotice("");
       setReport(null);
       setShare("");
+      if (location.hash.startsWith("#wormhole="))
+        history.replaceState(null, "", location.pathname + location.search);
     }
+  }
+  async function launch(mode: Mission["mode"] = "explore") {
+    const p = playerRef.current;
+    if (p)
+      await startFlight(
+        createMission(
+          crypto.randomUUID(),
+          Date.now(),
+          p.settings.untimed,
+          p.exposed,
+          mode,
+        ),
+      );
+  }
+  async function launchDaily(day: string) {
+    const p = playerRef.current;
+    if (!p || day > utcDay(Date.now())) return;
+    try {
+      const definition = dailyDefinition(day);
+      await ensureContent(definition.content);
+      await startFlight(
+        createChallengeMission(
+          crypto.randomUUID(),
+          Date.now(),
+          dailyPlan(day),
+          {
+            kind: "daily",
+            day,
+            id: definition.id,
+            replay: !!playerRef.current?.daily[day],
+          },
+        ),
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Daily Expedition is unavailable.",
+      );
+    }
+  }
+  function acceptWormhole(input: string) {
+    try {
+      const challenge = decodeWormhole(challengeInput(input));
+      setWormhole(challenge);
+      setChallengeMessage("");
+    } catch (error) {
+      setWormhole(null);
+      setChallengeMessage(
+        error instanceof Error
+          ? error.message
+          : "This Wormhole could not be opened.",
+      );
+    }
+  }
+  async function launchWormhole(challenge: Wormhole) {
+    try {
+      await ensureContent(challenge.plan.content);
+      const plan = verifyChallengePlan(challenge.plan);
+      await startFlight(
+        createChallengeMission(crypto.randomUUID(), Date.now(), plan, {
+          kind: "wormhole",
+          id: wormholeId(plan),
+          reference: challenge.reference,
+        }),
+      );
+      setChallengeMessage("");
+    } catch (error) {
+      setChallengeMessage(
+        error instanceof Error
+          ? error.message
+          : "This Wormhole could not be loaded.",
+      );
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "This Wormhole could not be loaded.",
+      );
+    }
+  }
+  function replay(mission: Mission) {
+    if (mission.challenge?.kind === "daily")
+      void launchDaily(mission.challenge.day);
+    if (mission.challenge?.kind === "wormhole")
+      void launchWormhole({
+        plan: createWormhole(mission).plan,
+        reference: mission.challenge.reference,
+      });
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -271,10 +407,55 @@ export default function FlightApp() {
     });
   }
   function go(next: Screen) {
+    const saved = playerRef.current;
+    if (
+      next === "mission" &&
+      saved?.mission &&
+      !hasContent(saved.mission.contentVersion)
+    ) {
+      const flight = saved.mission;
+      void openHistoricalFlight(flight, false);
+      return;
+    }
+    if (next === "codex" && saved) {
+      const versions = new Set(
+        Object.values(saved.discoveries).map((record) => record.contentVersion),
+      );
+      if ([...versions].some((version) => !hasContent(version))) {
+        void Promise.allSettled([...versions].map(ensureContent)).then(
+          (results) => {
+            setScreen("codex");
+            setReport(null);
+            setNotice(
+              results.some((result) => result.status === "rejected")
+                ? "Some original discovery sources are unavailable. Reconnect and reopen the Codex to load them."
+                : "",
+            );
+          },
+        );
+        return;
+      }
+    }
     setScreen(next);
     setNotice("");
     setShare("");
     setReport(null);
+  }
+  async function openHistoricalFlight(flight: Mission, asReport: boolean) {
+    try {
+      await ensureContent(flight.contentVersion);
+      parseMission(flight);
+      setScreen(asReport ? "history" : "mission");
+      setReport(asReport ? flight : null);
+      setNotice("");
+      setShare("");
+    } catch (error) {
+      setNotice(
+        error instanceof ContentUnavailable
+          ? error.message
+          : "The original flight could not be validated.",
+      );
+    }
   }
   function downloadJson(data: unknown, name: string) {
     const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -290,6 +471,34 @@ export default function FlightApp() {
   function exportData() {
     if (player) downloadJson(player, "quasarity-flight-data.json");
   }
+  async function replacePlayer(imported: Player, expectedRevision: number) {
+    const p = playerRef.current;
+    if (
+      !p ||
+      expectedRevision !== p.revision ||
+      lock.current ||
+      blocked.current ||
+      offlineApp.applying
+    )
+      throw new Error(
+        "Local progress changed while reviewing the import. Reopen the file and try again.",
+      );
+    lock.current = true;
+    setBusy(true);
+    try {
+      const saved = await savePlayer({
+        ...imported,
+        revision: expectedRevision,
+      });
+      adopt(saved);
+      channel.current?.postMessage("changed");
+      if (!saved.settings.sound) audio.close();
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
   function exportPlaytestData() {
     try {
       downloadJson(exportPlaytest(), "quasarity-playtest.json");
@@ -297,7 +506,7 @@ export default function FlightApp() {
       setNotice("Could not read local playtest observations.");
     }
   }
-  async function copyReport(m: Mission) {
+  async function copyReport(m: Mission, clipboard = false) {
     const points = totalScore(m);
     const correct = m.results.filter(
       (round) => round.verdict === "valid",
@@ -308,14 +517,23 @@ export default function FlightApp() {
     const summary = isObservatory(m)
       ? "Observatory practice"
       : destination(points).name;
-    const text = `QUASARITY · ${points}/${missionMaxScore(m)} · ${correct}/7 correct · ${summary}${rarity ? ` · Estimated rarity: ${rarity}` : ""}`;
+    const challenge = m.mode === "explore" ? createWormhole(m) : null;
+    const url = challenge
+      ? `${location.origin}${location.pathname}#wormhole=${encodeWormhole(challenge)}`
+      : "";
+    const identity =
+      m.challenge?.id ?? (challenge ? wormholeId(challenge.plan) : "");
+    const report = [
+      `QUASARITY · ${points}/${missionMaxScore(m)} · ${correct}/7 correct · ${summary}`,
+      rarity && `Estimated rarity: ${rarity}`,
+      identity,
+      url,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const text = clipboard && url ? url : report;
     setShare(text);
-    try {
-      await navigator.clipboard.writeText(text);
-      setNotice("Flight report copied.");
-    } catch {
-      setNotice("Select and copy the report below.");
-    }
+    setNotice(await shareText(text, clipboard));
   }
   const career = useMemo(
     () => (player ? careerTotals(player.career, player.history) : null),
@@ -325,16 +543,19 @@ export default function FlightApp() {
   const activeReport =
     report ??
     (screen === "mission" && mission?.phase === "complete" ? mission : null);
-  const current = mission
-    ? questionById(mission.questionIds[mission.index], mission.contentVersion)
-    : null;
+  const current =
+    mission && hasContent(mission.contentVersion)
+      ? questionById(mission.questionIds[mission.index], mission.contentVersion)
+      : null;
   const latest = mission?.results.at(-1);
   const seconds =
     mission?.deadline !== null && mission?.deadline !== undefined
       ? Math.max(0, Math.ceil((mission.deadline - now) / 1000))
       : null;
   const hasFlight = mission && mission.phase !== "complete";
-  const disabled = busy || !!storageError || stale;
+  const day = now ? utcDay(now) : null;
+  const today = day && day >= DAILY_START ? day : null;
+  const disabled = busy || !!storageError || stale || offlineApp.applying;
 
   return (
     <div
@@ -391,9 +612,26 @@ export default function FlightApp() {
       <main id="main">
         {offline && (
           <p className="network-status">
-            You’re offline. This loaded expedition can continue. Offline
-            relaunch is not supported in this milestone.
+            You’re offline. Previously prepared application and content files
+            remain available.
           </p>
+        )}
+        {offlineApp.waiting && (
+          <div role="status" className="storage-alert">
+            <strong>Application update available.</strong>
+            <p>
+              {hasFlight
+                ? "Finish the current expedition before applying the update."
+                : "The new application is downloaded and ready to apply."}
+            </p>
+            {offlineApp.message && <p>{offlineApp.message}</p>}
+            <button
+              disabled={disabled || !!hasFlight || !player || memoryOnly}
+              onClick={() => void offlineApp.apply()}
+            >
+              {offlineApp.applying ? "Applying update…" : "Apply update"}
+            </button>
+          </div>
         )}
         {stale && (
           <div role="alert" className="storage-alert">
@@ -401,6 +639,15 @@ export default function FlightApp() {
             <p>Reload to use the most recent saved progress.</p>
             <button onClick={() => location.reload()}>
               Reload flight data
+            </button>
+          </div>
+        )}
+        {contentError && (
+          <div role="alert" className="storage-alert">
+            <strong>Flight data is unavailable.</strong>
+            <p>{contentError}</p>
+            <button onClick={() => location.reload()}>
+              Retry loading flight data
             </button>
           </div>
         )}
@@ -446,7 +693,7 @@ export default function FlightApp() {
             Memory-only flight. Export your data before closing this tab.
           </p>
         )}
-        {!player && !storageError && (
+        {!player && !storageError && !contentError && (
           <p className="sr-only" role="status">
             Loading flight data.
           </p>
@@ -458,6 +705,12 @@ export default function FlightApp() {
             disabled={disabled || !player}
             launch={() => launch()}
             practice={() => launch("practice")}
+            daily={() => {
+              if (today) void launchDaily(today);
+            }}
+            today={today}
+            dailyDone={!!(today && player?.daily[today])}
+            offlineReady={offlineApp.state === "ready"}
             go={go}
             updateSettings={updateSettings}
             career={career}
@@ -513,6 +766,7 @@ export default function FlightApp() {
             launch={() => launch()}
             go={go}
             copyReport={copyReport}
+            replay={replay}
             share={share}
           />
         )}
@@ -552,10 +806,27 @@ export default function FlightApp() {
             go={go}
             hasFlight={!!hasFlight}
             onReport={(m) => {
-              setReport(m);
-              setShare("");
-              setNotice("");
+              void openHistoricalFlight(m, true);
             }}
+          />
+        )}
+        {player && screen === "daily" && day && (
+          <DailyArchive
+            heading={heading}
+            today={day}
+            player={player}
+            disabled={disabled || !!hasFlight}
+            launch={(date) => void launchDaily(date)}
+          />
+        )}
+        {player && screen === "wormhole" && (
+          <WormholeView
+            heading={heading}
+            challenge={wormhole}
+            message={challengeMessage}
+            disabled={disabled || !!hasFlight}
+            open={acceptWormhole}
+            launch={(challenge) => void launchWormhole(challenge)}
           />
         )}
         {player && screen === "settings" && (
@@ -569,9 +840,19 @@ export default function FlightApp() {
             exportObservations={playtestMode ? exportPlaytestData : undefined}
             commit={commit}
             setNotice={setNotice}
+            extraSettings={
+              <>
+                <ImportControls
+                  revision={player.revision}
+                  disabled={disabled}
+                  replace={replacePlayer}
+                />
+                <OfflineControls offline={offlineApp} />
+              </>
+            }
           />
         )}
-        {notice && screen !== "mission" && (
+        {notice && (screen !== "mission" || activeReport) && (
           <p role="status" className="global-notice">
             {notice}
           </p>

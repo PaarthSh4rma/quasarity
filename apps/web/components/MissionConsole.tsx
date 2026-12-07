@@ -5,6 +5,7 @@ import type { Question } from "@outlier/knowledge-schema";
 import {
   roundToken,
   missionMaxScore,
+  missionLabel,
   isObservatory,
   type Event,
   type Mission,
@@ -89,11 +90,13 @@ export default function MissionConsole({
           ← Launch Control
         </button>
         <span>
-          {practice
-            ? "OBSERVATORY PRACTICE"
-            : mission.mode === "practice"
-              ? "UNTIMED EXPLORATION"
-              : "FLAGSHIP EXPEDITION"}{" "}
+          {mission.challenge
+            ? missionLabel(mission)
+            : practice
+              ? "OBSERVATORY PRACTICE"
+              : mission.mode === "practice"
+                ? "UNTIMED EXPLORATION"
+                : "FLAGSHIP EXPEDITION"}{" "}
           <span className="mission-ticket">
             / {mission.id.slice(0, 8).toUpperCase()}
           </span>
@@ -109,7 +112,17 @@ export default function MissionConsole({
               {practice ? "Untimed practice" : "Ready for departure"}
             </p>
             <h1 ref={heading} tabIndex={-1}>
-              {practice ? (
+              {mission.challenge ? (
+                mission.challenge.kind === "daily" ? (
+                  <>
+                    Daily <em>Expedition.</em>
+                  </>
+                ) : (
+                  <>
+                    Wormhole <em>departure.</em>
+                  </>
+                )
+              ) : practice ? (
                 <>
                   Open the
                   <br />
@@ -124,9 +137,13 @@ export default function MissionConsole({
               )}
             </h1>
             <p>
-              {practice
-                ? "Take your time. Every correct answer earns 60 practice points."
-                : "You have seven chances to remember something unexpected. A rarer correct answer takes you further."}
+              {mission.challenge?.kind === "daily"
+                ? `${mission.challenge.day} UTC · ${mission.challenge.replay ? "Replay for practice and new discoveries." : "Your first completion contributes to your career."}`
+                : mission.challenge?.kind === "wormhole"
+                  ? "Fly the shared question order and compare your results."
+                  : practice
+                    ? "Take your time. Every correct answer earns 60 practice points."
+                    : "You have seven chances to remember something unexpected. A rarer correct answer takes you further."}
             </p>
             <dl className="launch-stats">
               <div>

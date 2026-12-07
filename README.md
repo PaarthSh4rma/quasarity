@@ -6,7 +6,7 @@ The knowledge exploration game.
 
 A free reverse-trivia expedition: seven questions, many correct answers, estimated rarity as propulsion. Unlimited local play. No accounts, ads, tracking, paid APIs or cloud backend.
 
-V0.3 VOYAGER introduces a career Star Atlas, four cosmetic spacecraft, mission patches, a discovery collection with an entity detail view, and optional synthesized sound. The game includes **615 questions across 12 categories**. The flagship uses 258 questions with contextual rarity estimates. The untimed Observatory offers 357 practice questions. Archived expeditions retain their original questions and scores. Independent factual acceptance and human playtesting are pending.
+V0.4 HORIZON adds UTC Daily Expeditions, a freely playable Daily archive, Wormhole challenges, installable offline play and validated JSON backup import. Cold startup loads the current question bank separately and fetches historical banks only when needed. V0.3 VOYAGER introduced a career Star Atlas, four cosmetic spacecraft, mission patches, a discovery collection with an entity detail view, and optional synthesized sound. The game includes **615 questions across 12 categories**. The flagship uses 258 questions with contextual rarity estimates. The untimed Observatory offers 357 practice questions. Archived expeditions retain their original questions and scores. Independent factual acceptance and human playtesting are pending.
 
 ## Play locally
 
@@ -39,6 +39,7 @@ Normal content compilation is network-free. Acquisition of an exact approved sna
 
 ## Review the delivery
 
+- [HORIZON delivery, performance and screenshots](docs/delivery-v040.md)
 - [VOYAGER delivery, screenshots and recording](docs/delivery-v030.md)
 - [STELLAR NURSERY delivery and measurements](docs/delivery-v022.md)
 - [Playtest instructions](docs/review/nursery-playtest.md)

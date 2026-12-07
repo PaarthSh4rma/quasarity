@@ -21,3 +21,6 @@ next-env.d.ts
 /apps/web/public/data/content-4.json
 /apps/web/public/data/cricsheet-LICENSE.txt
 /apps/web/public/data/attribution.css
+/apps/web/public/data/*.qz
+/apps/web/public/data/content-1.json
+/apps/web/public/data/history-index.json

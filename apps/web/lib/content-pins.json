@@ -1,0 +1,21 @@
+{
+  "content-1": {
+    "sha256": "af45edcf45d54d1aef85724bb60f784637005459d084ce9aac690e3753fb7b14",
+    "checksum": "af45edcf45d54d1aef85724bb60f784637005459d084ce9aac690e3753fb7b14"
+  },
+  "content-2": {
+    "sha256": "b4aaa4bcabfc02edc3a5f3fdc64e257d0122d5e62e21cb3b05777925aa341aa0",
+    "checksum": "1245e6e866c0b62f8e1d0c5194da75521e402b42ad9a3a156c7dee06a0671917"
+  },
+  "content-3": {
+    "sha256": "ec871dcff05cd1c549ffed91f01a643ef6f7ae3e90ec7673b1754f19618abe4d",
+    "checksum": "e6e19a6bcf4528c7a28dd2f8e2d818733d46d03937c9e15d9b1de9258277a2cf"
+  },
+  "content-4": {
+    "sha256": "3ec238fd4570053e678352100a151b7cef92ed0f738beb3edb02c22032dd5bb3",
+    "checksum": "e2d04eaa296c16402e8f31b6dad80ef99a5a2e30dfc806e4b30a1998f0db5989"
+  },
+  "history-index": {
+    "sha256": "2069d273aafddbfa7a7c0ea8e5603d699df1152c91dfe06cc00b0debd4cdfdd9"
+  }
+}

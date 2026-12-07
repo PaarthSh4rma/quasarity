@@ -7,18 +7,35 @@ import {
   type Question,
   type Entity,
 } from "@outlier/knowledge-schema";
-import raw from "../../../data/generated/content-4.json";
-import supernovaRaw from "../../../data/generated/content-3.json";
-import ignitionRaw from "../../../data/generated/content-2.json";
-import legacyRaw from "../../../data/bundles/content-1.json";
-const initializationStart = performance.now();
-export const BUNDLE = BundleSchema.parse(raw);
-export const SUPERNOVA_BUNDLE = BundleSchema.parse(supernovaRaw);
-export const IGNITION_BUNDLE = BundleSchema.parse(ignitionRaw);
-export const CANONICAL_ENTITIES = BUNDLE.entities;
-export const LEGACY_ENTITY_MAP = BUNDLE.legacyEntityMap;
-const canonicalIndex = new Map(CANONICAL_ENTITIES.map((e) => [e.id, e]));
-function loadQuestions(bundle: typeof BUNDLE): Question[] {
+import type { z } from "zod";
+
+type Bundle = z.infer<typeof BundleSchema>;
+type IdentityLookup = (
+  normalized: string,
+  entityType?: string,
+) => ReadonlySet<string> | undefined;
+type Canonical = Omit<Entity, "prominence">;
+type HistoricalIndex = Record<string, [category: string, rankedIds: string[]]>;
+
+export let BUNDLE: Bundle;
+export let SUPERNOVA_BUNDLE: Bundle;
+export let IGNITION_BUNDLE: Bundle;
+export let CANONICAL_ENTITIES: Canonical[] = [];
+export let LEGACY_ENTITY_MAP: Record<string, string> = {};
+export let QUESTIONS: Question[] = [];
+export let SUPERNOVA_QUESTIONS: Question[] = [];
+export let IGNITION_QUESTIONS: Question[] = [];
+export let LEGACY_QUESTIONS: Question[] = [];
+export let FLAGSHIP_QUESTIONS: Question[] = [];
+export let OBSERVATORY_QUESTIONS: Question[] = [];
+export let CONTENT_INITIALIZATION_MS = 0;
+const canonicalIndex = new Map<string, Canonical>();
+const indexes = new Map<ContentVersion, Map<string, Question>>();
+const identities = new Map<ContentVersion, IdentityLookup>();
+const bundles = new Map<ContentVersion, Bundle>();
+const summaries = new Map<ContentVersion, HistoricalIndex>();
+
+function loadQuestions(bundle: Bundle): Question[] {
   const entities = new Map(bundle.entities.map((e) => [e.id, e]));
   return bundle.questions.map((q) => ({
     ...q,
@@ -33,89 +50,128 @@ function loadQuestions(bundle: typeof BUNDLE): Question[] {
     }),
   }));
 }
-export const QUESTIONS = loadQuestions(BUNDLE);
-export const SUPERNOVA_QUESTIONS = loadQuestions(SUPERNOVA_BUNDLE);
-export const IGNITION_QUESTIONS = loadQuestions(IGNITION_BUNDLE);
-export const FLAGSHIP_QUESTIONS = QUESTIONS.filter((q) => q.rarity?.eligible);
-export const OBSERVATORY_QUESTIONS = QUESTIONS.filter(
-  (q) => !q.rarity?.eligible,
-);
-export const LEGACY_QUESTIONS = legacyRaw.questions.map((q) =>
-  QuestionSchema.parse({
-    ...q,
-    templateId: "legacy." + q.id,
-    validationVersion: 1,
-  }),
-);
-const indexes = {
-  "content-1": new Map(LEGACY_QUESTIONS.map((q) => [q.id, q])),
-  "content-2": new Map(IGNITION_QUESTIONS.map((q) => [q.id, q])),
-  "content-3": new Map(SUPERNOVA_QUESTIONS.map((q) => [q.id, q])),
-  "content-4": new Map(QUESTIONS.map((q) => [q.id, q])),
-};
-if (
-  indexes["content-4"].size !== QUESTIONS.length ||
-  indexes["content-3"].size !== SUPERNOVA_QUESTIONS.length ||
-  indexes["content-2"].size !== IGNITION_QUESTIONS.length
-)
-  throw new Error("Duplicate question identifiers");
-export function questionById(
-  id: string,
-  version: ContentVersion = CONTENT_VERSION,
-): Question {
-  const q = indexes[version].get(id);
-  if (!q) throw new Error(`Unknown ${version} question: ${id}`);
-  return q;
-}
-export function canonicalEntity(
-  id: string,
-): Omit<Entity, "prominence"> | undefined {
-  return canonicalIndex.get(LEGACY_ENTITY_MAP[id] ?? id);
-}
-// Registered known identities protect the validator from converting a valid entity in the wrong context.
-function identityLookup(entities: typeof CANONICAL_ENTITIES) {
+
+function identityLookup(entities: Canonical[]): IdentityLookup {
   const knownNames = new Map<string, Set<string>>();
   const types = new Map(entities.map((e) => [e.id, e.type]));
   for (const e of entities)
     for (const name of [e.name, ...e.aliases]) {
       const normalized = normalize(name);
-      const ids = knownNames.get(normalized) ?? new Set();
+      const ids = knownNames.get(normalized) ?? new Set<string>();
       ids.add(e.id);
       knownNames.set(normalized, ids);
     }
-  return (
-    normalized: string,
-    entityType?: string,
-  ): ReadonlySet<string> | undefined => {
+  return (normalized, entityType) => {
     const ids = knownNames.get(normalized);
-    return entityType && ids
+    return ids && entityType
       ? new Set([...ids].filter((id) => types.get(id) === entityType))
       : ids;
   };
 }
-export const knownEntityIds = identityLookup(CANONICAL_ENTITIES);
-const legacyGeneratedIds = identityLookup(IGNITION_BUNDLE.entities);
-const identityIndexes = {
-  "content-1": legacyGeneratedIds,
-  "content-2": legacyGeneratedIds,
-  "content-3": identityLookup(SUPERNOVA_BUNDLE.entities),
-  "content-4": knownEntityIds,
-};
-const pinnedBundles = {
-  "content-1": null,
-  "content-2": IGNITION_BUNDLE,
-  "content-3": SUPERNOVA_BUNDLE,
-  "content-4": BUNDLE,
-};
+
+export function registerContent(version: ContentVersion, raw: unknown) {
+  if (indexes.has(version)) return;
+  const start = performance.now();
+  if (version === "content-1") {
+    const legacy = raw as { questions: Array<{ id: string }> };
+    LEGACY_QUESTIONS = legacy.questions.map((q) =>
+      QuestionSchema.parse({
+        ...q,
+        templateId: "legacy." + q.id,
+        validationVersion: 1,
+      }),
+    );
+    indexes.set(version, new Map(LEGACY_QUESTIONS.map((q) => [q.id, q])));
+    return;
+  }
+  const bundle = BundleSchema.parse(raw);
+  if (bundle.version !== version) throw new Error("Unexpected content version");
+  const questions = loadQuestions(bundle);
+  const index = new Map(questions.map((q) => [q.id, q]));
+  if (index.size !== questions.length)
+    throw new Error("Duplicate question identifiers");
+  indexes.set(version, index);
+  bundles.set(version, bundle);
+  identities.set(version, identityLookup(bundle.entities));
+  if (version === "content-2") {
+    IGNITION_BUNDLE = bundle;
+    IGNITION_QUESTIONS = questions;
+  } else if (version === "content-3") {
+    SUPERNOVA_BUNDLE = bundle;
+    SUPERNOVA_QUESTIONS = questions;
+  } else {
+    BUNDLE = bundle;
+    QUESTIONS = questions;
+    CANONICAL_ENTITIES = bundle.entities;
+    LEGACY_ENTITY_MAP = bundle.legacyEntityMap;
+    for (const entity of CANONICAL_ENTITIES)
+      canonicalIndex.set(entity.id, entity);
+    FLAGSHIP_QUESTIONS = questions.filter((q) => q.rarity?.eligible);
+    OBSERVATORY_QUESTIONS = questions.filter((q) => !q.rarity?.eligible);
+  }
+  CONTENT_INITIALIZATION_MS += performance.now() - start;
+  if (version === CONTENT_VERSION)
+    performance.measure("outlier-content-registry", {
+      start,
+      end: performance.now(),
+    });
+}
+
+export function hasContent(version: ContentVersion) {
+  return indexes.has(version);
+}
+
+export function registerHistoricalIndex(
+  version: ContentVersion,
+  index: HistoricalIndex,
+) {
+  summaries.set(version, index);
+}
+
+export function questionCategory(id: string, version: ContentVersion) {
+  return (
+    indexes.get(version)?.get(id)?.category ?? summaries.get(version)?.[id]?.[0]
+  );
+}
+
+export function historicalRanked(
+  id: string,
+  entity: string,
+  version: ContentVersion,
+) {
+  return summaries.get(version)?.[id]?.[1].includes(entity) ?? false;
+}
+
+export function questionById(
+  id: string,
+  version: ContentVersion = CONTENT_VERSION,
+): Question {
+  const question = indexes.get(version)?.get(id);
+  if (!question)
+    throw new Error(`Unknown or unavailable ${version} question: ${id}`);
+  return question;
+}
+
+export function canonicalEntity(id: string): Canonical | undefined {
+  return canonicalIndex.get(LEGACY_ENTITY_MAP[id] ?? id);
+}
+
+export const knownEntityIds: IdentityLookup = (normalized, type) =>
+  identities.get(CONTENT_VERSION)?.(normalized, type);
+
 export function contentBundle(version: ContentVersion) {
-  return pinnedBundles[version];
+  if (version === "content-1") return null;
+  const bundle = bundles.get(version);
+  if (!bundle) throw new Error(`Content unavailable: ${version}`);
+  return bundle;
 }
+
 export function answerContext(version: ContentVersion) {
-  return { knownEntityIds: identityIndexes[version] };
+  return {
+    knownEntityIds: (name: string, type?: string) =>
+      identities.get(version === "content-1" ? "content-2" : version)?.(
+        name,
+        type,
+      ),
+  };
 }
-export const CONTENT_INITIALIZATION_MS =
-  performance.now() - initializationStart;
-performance.measure("outlier-content-registry", {
-  start: initializationStart,
-  end: performance.now(),
-});

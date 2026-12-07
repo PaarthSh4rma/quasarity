@@ -25,7 +25,7 @@ Content-1 is immutable. Player schema 1 migrates to 2 without reinterpreting his
 
 Local scores and answer data are inspectable/editable and are not competitive proof. Static export security headers are generated from actual hydration scripts and tested in production preview. ODbL/MIT data attribution and unrestricted derivative-database downloads are part of that export. No public hosting deployment is implied.
 
-See [operating guide](../knowledge-engine.md), [ADR 0003](../decisions/0003-ignition-knowledge.md), [source evaluation](../review/source-evaluation.md) and the V0.2 delivery record for measured limits. PWA/offline startup, full daily/seeded modes and independent release audits remain later work.
+See [operating guide](../knowledge-engine.md), [ADR 0003](../decisions/0003-ignition-knowledge.md), [source evaluation](../review/source-evaluation.md) and the V0.2 delivery record for measured limits. Independent release audits remain later work.
 
 ## SUPERNOVA
 
@@ -42,3 +42,7 @@ The static client retains the three earlier content registries. Local opt-in pla
 ## VOYAGER
 
 The career engine derives completed-flight statistics and evaluates versioned achievements independently of React. Player schema 3 stores the archived lifetime rollup, evidence-backed unlock records, the selected cosmetic vessel and sound preference. The retained 50-flight history stays authoritative for recent rounds. A new flight pins its vessel for reveals and reports. The exact knowledge and scoring inputs remain unchanged. [ADR 0005](../decisions/0005-voyager.md)
+
+## HORIZON
+
+The current bank is loaded independently of application JavaScript. Archived banks are resolved on demand and pinned to their original checksums. Challenge generation and token validation live in the game engine. The browser owns sharing, offline preparation and local data replacement. A checked static release manifest drives service worker installation, versioned cache recovery and consent-based updates. Player schema 4 records Daily completion summaries independently of the 50-flight log. [ADR 0006](../decisions/0006-horizon.md)

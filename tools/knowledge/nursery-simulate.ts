@@ -1,3 +1,4 @@
+import "../../packages/question-engine/src/eager-content";
 import { readFileSync } from "node:fs";
 import { gzipSync, brotliCompressSync } from "node:zlib";
 import {

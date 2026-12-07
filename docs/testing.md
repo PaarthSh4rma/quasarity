@@ -41,3 +41,9 @@ Reproduce the sequential sampler benchmark with `TSX_TSCONFIG_PATH=apps/web/tsco
 Run the existing offline validation/build pipeline and `npm run test:e2e`. `QUASARITY_CROSS_BROWSERS=1 npm run test:e2e` adds the local Firefox desktop and mobile WebKit walkthroughs once the matching Playwright browsers are installed. The shortened 320 × 438 viewport test checks the answer input and focus during a simulated keyboard resize.
 
 The two-version screenshots use `node tools/qa/voyager-capture.mjs before|after` against the corresponding production export. Serve baseline and current production exports in isolation on ports 4187 and 4189 and run `node tools/qa/voyager-performance.mjs /path/to/baseline-export` to repeat the mobile comparison.
+
+## HORIZON
+
+Use `npm run build` before browser verification. Run `QUASARITY_CROSS_BROWSERS=1 npm run test:e2e` for Chromium desktop and mobile plus Firefox and mobile WebKit. The optional projects include Daily rollover, Wormhole reproduction, safe backup replacement and offline reopen. The interrupted-update fixture serves the static export on an isolated localhost origin and corrupts its candidate content bytes before testing recovery. It also verifies open-tab and active-flight protections.
+
+Run `node tools/qa/horizon-capture.mjs` against the current static export for the desktop and mobile production evidence. The capture script starts its own loopback fixture. The performance script takes a frozen VOYAGER export directory. Start the VOYAGER and HORIZON production previews on ports 4187 and 4189, then again on ports 4191 and 4193 with `--gzip`. Run `node tools/qa/horizon-performance.mjs /path/to/voyager/out` when the previews are ready. The report includes Resource Timing rows and JSON configuration for each cold sample. Avoid running other browser suites during measurement.
